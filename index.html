@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Kannada Kicks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Tamma+2:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Plan: night-stadium navy + pitch green + trophy gold. Big tap targets for tablet. */
+:root{--bg:#0b1630;--bg2:#13234a;--card:#182c5a;--line:#2a417a;--ink:#f3f6ff;--mute:#a9b7dc;--pitch:#1fbf6a;--pitch2:#139452;--gold:#ffc83d;--red:#ff5a5f;--blue:#4aa8ff;--r:20px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:radial-gradient(1200px 600px at 50% -200px,#1d3a7a 0%,var(--bg) 60%) fixed;color:var(--ink);font-family:'Baloo Tamma 2','Noto Sans Kannada',system-ui,sans-serif;font-size:18px;line-height:1.35;min-height:100vh;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+.kn{font-family:'Baloo Tamma 2','Noto Sans Kannada',sans-serif}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 16px;background:rgba(11,22,48,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.back{background:var(--card);border-radius:14px;padding:8px 16px;font-weight:700;min-height:48px}
+.top h1{font-size:22px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xpchip{background:linear-gradient(135deg,var(--gold),#ff9d2e);color:#2b1a00;font-weight:800;border-radius:999px;padding:6px 14px;white-space:nowrap}
+.streak{background:var(--card);border-radius:999px;padding:6px 12px;white-space:nowrap}
+main{max-width:1000px;margin:0 auto;padding:16px 16px 80px}
+</style>
+<header class="top">
+  <button class="back hidden" id="backBtn">← Home</button>
+  <h1 id="title">⚽ Kannada Kicks</h1>
+  <span class="streak" id="streakChip">🔥 0</span>
+  <span class="xpchip" id="xpChip">⭐ 0 XP</span>
+</header>
+
+<main>
+
+<style>
+.hero{display:flex;gap:16px;align-items:center;background:linear-gradient(135deg,var(--pitch2),#0f6b3d);border-radius:var(--r);padding:18px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 60px,transparent 60px 120px);pointer-events:none}
+.avatar{font-size:56px;width:84px;height:84px;display:grid;place-items:center;background:rgba(0,0,0,.25);border-radius:50%;flex:none}
+.hero h2{margin:0;font-size:26px}
+.rank{opacity:.9}
+.bar{height:12px;background:rgba(0,0,0,.3);border-radius:99px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:99px;transition:width .5s}
+.edit{position:absolute;right:12px;top:12px;z-index:2;background:rgba(0,0,0,.3);border-radius:12px;padding:6px 12px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:16px}
+.mcard{background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:16px;text-align:left;min-height:130px;display:flex;flex-direction:column;gap:4px;transition:transform .15s}
+.mcard:active{transform:scale(.97)}
+.mcard .ic{font-size:40px}
+.mcard b{font-size:20px}
+.mcard small{color:var(--mute);font-size:15px}
+.mcard.big{grid-column:1/-1;background:linear-gradient(135deg,#3b2a8a,#7a2a8a);border-color:#9a5ad0;min-height:0;flex-direction:row;align-items:center;gap:14px}
+.mcard.weak{grid-column:1/-1;background:linear-gradient(135deg,#7a2a2a,#a24a1a);border-color:#d07a5a;min-height:0;flex-direction:row;align-items:center;gap:14px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.badge{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:6px 12px;font-size:15px;opacity:.35}
+.badge.on{opacity:1;border-color:var(--gold)}
+.sec{font-size:20px;margin:22px 0 4px}
+</style>
+<section id="s-home">
+  <div class="hero">
+    <button class="edit" id="editHero">✏️ Change hero</button>
+    <div class="avatar" id="hAvatar">⚡</div>
+    <div style="flex:1;position:relative;z-index:1">
+      <h2 id="hName">Hero</h2>
+      <div class="rank" id="hRank">Rookie 🌱</div>
+      <div class="bar"><i id="hBar" style="width:0"></i></div>
+      <small id="hNext" style="opacity:.85"></small>
+    </div>
+  </div>
+  <div class="grid" id="missionGrid"></div>
+  <h3 class="sec">🏅 Trophy cabinet</h3>
+  <div class="badges" id="badgeRow"></div>
+</section>
+
+<style>
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tab{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 16px;font-weight:700;min-height:48px}
+.tab.on{background:var(--pitch);border-color:var(--pitch);color:#04220f}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}
+.ltile{background:var(--card);border:2px solid var(--line);border-radius:16px;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ltile .k{font-size:40px;line-height:1}
+.ltile .t{font-size:14px;color:var(--mute)}
+.ltile.seen{border-color:var(--pitch)}
+.panel{background:var(--bg2);border:2px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:16px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.biglet{font-size:110px;line-height:1;min-width:120px;text-align:center;color:var(--gold)}
+.pbtn{background:var(--pitch);color:#04220f;border-radius:14px;padding:10px 18px;font-weight:800;min-height:52px}
+.pbtn.alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.pbtn.gold{background:var(--gold);color:#2b1a00}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ex{font-size:26px}
+.note{color:var(--mute);font-size:15px}
+</style>
+<section id="s-letters" class="hidden">
+  <div class="tabs" id="letterTabs"></div>
+  <div class="panel" id="letterPanel">
+    <div class="biglet kn" id="lpBig">ಅ</div>
+    <div style="flex:1;min-width:220px">
+      <div style="font-size:24px"><b id="lpTr">a</b> <span class="note" id="lpType"></span></div>
+      <div class="ex kn" id="lpEx"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="pbtn" id="lpSay">🔊 Hear it</button>
+        <button class="pbtn alt" id="lpTrace">✍️ Trace it</button>
+      </div>
+    </div>
+  </div>
+  <div class="lgrid kn" id="letterGrid"></div>
+  <div class="row" style="margin-top:18px"><button class="pbtn gold" data-go="shoot:letters">⚽ Letter penalty shootout</button></div>
+</section>
+
+<style>
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px;scroll-snap-type:x mandatory}
+.chip{flex:none;scroll-snap-align:start;background:var(--card);border:2px solid var(--line);border-radius:14px;font-size:30px;min-width:60px;height:60px}
+.chip.on{background:var(--gold);color:#2b1a00;border-color:var(--gold)}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
+.ktile{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 4px;text-align:center}
+.ktile .k{font-size:44px;line-height:1.1}
+.ktile .s{font-size:14px;color:var(--mute)}
+.ktile .t{font-size:16px;color:var(--gold)}
+</style>
+<section id="s-kagunita" class="hidden">
+  <p class="note">ಕಾಗುಣಿತ (Kagunita) = a consonant + a vowel sign. Pick a letter and tap each form to hear it.</p>
+  <div class="chips kn" id="kChips"></div>
+  <div class="kgrid kn" id="kGrid"></div>
+  <div class="row" style="margin-top:18px"><button class="pbtn gold" data-go="shoot:kagunita">⚽ Kagunita shootout</button></div>
+</section>
+
+<style>
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.wcard{background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:12px;text-align:center}
+.wcard .e{font-size:44px;line-height:1.1}
+.wcard .k{font-size:28px;font-weight:700}
+.wcard .t{color:var(--gold);font-size:15px}
+.wcard .en{color:var(--mute);font-size:15px}
+.wcard.m{border-color:var(--pitch)}
+.catchips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+</style>
+<section id="s-words" class="hidden">
+  <div class="catchips" id="catChips"></div>
+  <div class="wgrid" id="wordGrid"></div>
+  <div class="row" style="margin-top:18px">
+    <button class="pbtn gold" id="wQuiz">⚽ Shootout on these words</button>
+    <button class="pbtn alt" id="wMem">🃏 Memory match</button>
+  </div>
+</section>
+
+<style>
+.tracewrap{position:relative;width:100%;max-width:520px;aspect-ratio:1;margin:0 auto;background:#fff;border-radius:var(--r);overflow:hidden;touch-action:none}
+.tracewrap canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.tctl{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.stars{text-align:center;font-size:40px;min-height:56px}
+</style>
+<section id="s-trace" class="hidden">
+  <div class="chips kn" id="tChips"></div>
+  <div class="tracewrap" id="traceWrap"><canvas id="tGuide"></canvas><canvas id="tDraw"></canvas></div>
+  <div class="tctl">
+    <button class="pbtn alt" id="tClear">🧽 Clear</button>
+    <button class="pbtn alt" id="tSay">🔊 Hear</button>
+    <button class="pbtn" id="tCheck">✅ Check my tracing</button>
+    <button class="pbtn gold" id="tNext">Next ➡️</button>
+  </div>
+  <div class="stars" id="tStars"></div>
+</section>
+
+<style>
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.score{display:flex;justify-content:center;gap:8px;font-size:30px;margin:6px 0 10px}
+.score span{width:44px;height:44px;border-radius:50%;background:var(--card);display:grid;place-items:center;border:2px solid var(--line)}
+.pitch{position:relative;height:200px;border-radius:var(--r);overflow:hidden;background:linear-gradient(#123a74 0 30%,var(--pitch2) 30%);margin-bottom:14px}
+.goal{position:absolute;left:50%;top:18px;width:300px;max-width:80%;height:120px;transform:translateX(-50%);border:6px solid #fff;border-bottom:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.18) 0 2px,transparent 2px 14px),repeating-linear-gradient(-45deg,rgba(255,255,255,.18) 0 2px,transparent 2px 14px)}
+.keeper{position:absolute;left:50%;top:48px;font-size:58px;transform:translateX(-50%);transition:transform .45s cubic-bezier(.2,.8,.3,1)}
+.ball{position:absolute;left:50%;bottom:10px;font-size:44px;transform:translateX(-50%);transition:all .5s cubic-bezier(.2,.8,.3,1)}
+.banner{position:absolute;inset:0;display:grid;place-items:center;font-size:54px;font-weight:800;text-shadow:0 4px 0 rgba(0,0,0,.4);pointer-events:none;opacity:0;transform:scale(.6);transition:all .3s}
+.banner.show{opacity:1;transform:scale(1)}
+.qbox{background:var(--bg2);border:2px solid var(--line);border-radius:var(--r);padding:16px;text-align:center}
+.qprompt{font-size:20px;color:var(--mute)}
+.qbig{font-size:68px;line-height:1.15;margin:6px 0;color:var(--gold)}
+.qbig.small{font-size:42px}
+.qsay{background:var(--card);border-radius:999px;padding:6px 16px;margin-bottom:6px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.opt{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:14px 8px;min-height:84px;font-size:24px;font-weight:700;line-height:1.2}
+.opt .sub{display:block;font-size:14px;color:var(--mute);font-weight:500}
+.opt.big{font-size:44px}
+.opt.right{background:#13693c;border-color:var(--pitch)}
+.opt.wrong{background:#6b1d24;border-color:var(--red)}
+.explain{margin-top:12px;font-size:20px;min-height:30px}
+.prog{height:10px;background:var(--card);border-radius:99px;overflow:hidden;margin-bottom:12px}
+.prog i{display:block;height:100%;background:var(--blue);transition:width .3s}
+.result{text-align:center;padding:18px}
+.result .huge{font-size:84px}
+.reviewList{text-align:left;margin:12px auto;max-width:560px}
+.reviewList div{background:var(--card);border-radius:12px;padding:8px 12px;margin:6px 0}
+</style>
+<section id="s-shoot" class="hidden">
+  <div id="shootPick">
+    <p class="note">Every right answer is a GOAL. Wrong answer? The keeper saves it! Take 5 penalties.</p>
+    <div class="pick" id="shootTopics"></div>
+  </div>
+  <div id="shootPlay" class="hidden">
+    <div class="score" id="shootScore"></div>
+    <div class="pitch"><div class="goal"></div><div class="keeper" id="keeper">🧤</div><div class="ball" id="ball">⚽</div><div class="banner" id="banner"></div></div>
+    <div id="shootQ"></div>
+  </div>
+  <div id="shootEnd" class="hidden result"></div>
+</section>
+
+<section id="s-exam" class="hidden">
+  <div id="examIntro" class="result">
+    <div class="huge">🏆</div>
+    <h2>The Final Match</h2>
+    <p>20 questions from everything: letters, kagunita, words, opposites, plurals and gender.<br>No hints until the end — just like a real test!</p>
+    <div class="row" style="justify-content:center"><button class="pbtn gold" id="examStart">Kick off!</button><button class="pbtn" id="examBook">📖 Textbook test instead</button></div>
+  </div>
+  <div id="examPlay" class="hidden">
+    <div class="prog"><i id="examProg"></i></div>
+    <div id="examQ"></div>
+  </div>
+  <div id="examEnd" class="hidden result"></div>
+</section>
+
+<style>
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:640px;margin:0 auto}
+.mtile{aspect-ratio:1;border-radius:16px;background:linear-gradient(135deg,var(--blue),#2a5ad0);font-size:16px;display:grid;place-items:center;padding:6px;text-align:center;transition:transform .25s}
+.mtile.face{background:var(--card);border:2px solid var(--line)}
+.mtile.done{background:#13693c;border:2px solid var(--pitch)}
+.mtile .k{font-size:28px;font-weight:700;line-height:1.1}
+.mtile .e{font-size:34px;line-height:1}
+@media (max-width:520px){.mgrid{grid-template-columns:repeat(3,1fr)}}
+</style>
+<section id="s-memory" class="hidden">
+  <div class="catchips" id="memCats"></div>
+  <p class="note" id="memInfo">Find the pairs: Kannada word ↔ picture. Moves: 0</p>
+  <div class="mgrid kn" id="memGrid"></div>
+</section>
+
+<style>
+.slots{min-height:78px;background:var(--bg2);border:2px dashed var(--line);border-radius:var(--r);padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:12px 0}
+.tile{background:var(--gold);color:#2b1a00;border-radius:14px;padding:8px 16px;font-size:26px;font-weight:700;min-height:56px}
+.tile.used{visibility:hidden}
+.bank{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:70px}
+</style>
+<section id="s-builder" class="hidden">
+  <div class="qbox">
+    <div class="qprompt">Pass the ball! Tap the words in the right order to make:</div>
+    <div style="font-size:26px;font-weight:700" id="bEn"></div>
+    <div class="slots kn" id="bSlots"></div>
+    <div class="bank kn" id="bBank"></div>
+    <div class="explain kn" id="bMsg"></div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="pbtn alt" id="bReset">↺ Reset</button>
+      <button class="pbtn" id="bCheck">✅ Check</button>
+      <button class="pbtn gold" id="bNext">Next ➡️</button>
+    </div>
+  </div>
+  <p class="note">Tip: In Kannada the action word (verb) usually comes at the END of the sentence.</p>
+</section>
+
+<style>
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.gcard{background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:12px 14px;display:flex;align-items:center;gap:10px;justify-content:space-between;text-align:left}
+.gcard .k{font-size:24px;font-weight:700}
+.gcard .t{font-size:14px;color:var(--mute)}
+.gcard .arrow{font-size:22px;color:var(--gold)}
+</style>
+<section id="s-grammar" class="hidden">
+  <div class="tabs" id="gTabs"></div>
+  <p class="note" id="gNote"></p>
+  <div class="ggrid kn" id="gGrid"></div>
+  <div class="row" style="margin-top:18px"><button class="pbtn gold" data-go="shoot:grammar">⚽ Grammar shootout</button></div>
+</section>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.stat{background:var(--card);border-radius:var(--r);padding:14px}
+.stat b{font-size:30px;color:var(--gold);display:block}
+.tips{background:var(--bg2);border-radius:var(--r);padding:12px 18px;margin-top:16px}
+.tips li{margin:6px 0}
+</style>
+
+<style>
+.mcard.bk{min-height:170px}
+.mcard.bk .ic{font-size:34px}
+.mbar{display:block;height:8px;border-radius:6px;background:var(--bg2);overflow:hidden;margin-top:6px}
+.mbar i{display:block;height:100%;background:linear-gradient(90deg,var(--pitch),var(--gold))}
+h3.sec{color:var(--ink)}
+.infobox{background:var(--bg2);border:2px solid var(--line);border-radius:var(--r);padding:14px 18px;font-size:18px;line-height:1.6}
+.facts{margin:0;padding-left:20px}.facts li{margin:6px 0;cursor:pointer}.spk{font-size:14px;opacity:.7}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.fcard{background:linear-gradient(135deg,var(--blue),#2a5ad0);border-radius:16px;min-height:120px;padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;transition:transform .25s}
+.fcard .fw{font-size:26px;font-weight:700}.fcard .ft{font-size:14px;opacity:.8}.fcard .fm{display:none;font-size:18px}
+.fcard.flip{background:#13693c;transform:rotateY(8deg)}.fcard.flip .fw{font-size:18px;opacity:.8}.fcard.flip .ft{display:none}.fcard.flip .fm{display:block}
+.qa{display:grid;gap:8px}.qaItem{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 16px;text-align:left;font-size:18px;display:flex;flex-direction:column;gap:6px}
+.qaItem b{display:none;color:var(--pitch)}.qaItem.show b{display:block}.qaItem.show{border-color:var(--pitch)}
+.ordOut{background:var(--bg2);border:2px dashed var(--line);border-radius:var(--r);padding:12px 16px;min-height:60px;font-size:18px;line-height:1.8;margin-bottom:10px}
+.tiles{display:flex;flex-wrap:wrap;gap:8px}.tiles .tile{font-size:18px}
+.shake{animation:shk .35s}@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.mcard.book{grid-column:1/-1;background:linear-gradient(135deg,#0f6a4a,#1d8a5a);border-color:var(--pitch);min-height:0;flex-direction:row;align-items:center;gap:14px}
+</style>
+<section id="s-book" class="hidden">
+  <div id="bkList">
+    <p class="note">Your school textbook <b class="kn">ಕಲಿ ಕನ್ನಡ ೪</b>. Pick a lesson to learn its word meanings, facts and book questions, then win the lesson shootout!</p>
+    <div class="row" id="bkParts" style="margin-bottom:12px"></div>
+    <div class="pick" id="bkGrid"></div>
+    <div class="row" style="margin-top:18px"><button class="pbtn gold" data-go="shoot:book">⚽ All-lessons shootout</button><button class="pbtn" id="bkAllTest">📝 Textbook test (20)</button></div>
+  </div>
+  <div id="bkLesson" class="hidden"></div>
+</section>
+<section id="s-coach" class="hidden">
+  <div class="stats" id="coachStats"></div>
+  <h3 class="sec">🎯 Needs more practice</h3>
+  <div class="wgrid kn" id="coachWeak"></div>
+  <div class="tips">
+    <h3 style="margin:8px 0">Tips for parents</h3>
+    <ul>
+      <li>10–15 minutes a day beats one long session. The 🔥 streak rewards daily practice.</li>
+      <li>Use <b>Weak Spot Drill</b> on the home screen: it only asks the words he has got wrong.</li>
+      <li>Before school tests, play the <b>Final Match</b>. 18+/20 means he is ready.</li>
+      <li>Kannada audio uses the tablet's own voice. On Android, install “Kannada” in Google Text-to-Speech settings. Most iPads have no Kannada voice, so the app shows the spelling in English letters instead.</li>
+      <li>Progress is saved on this tablet only.</li>
+    </ul>
+    <button class="pbtn alt" id="resetBtn" style="margin-top:8px">Reset all progress</button>
+  </div>
+</section>
+
+</main>
+
+<style>
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:50;padding:16px}
+.mbox{background:var(--bg2);border:2px solid var(--line);border-radius:var(--r);padding:20px;max-width:520px;width:100%}
+.mbox input{width:100%;font:inherit;font-size:22px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.avs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.av{background:var(--card);border:3px solid var(--line);border-radius:16px;padding:10px;font-size:15px}
+.av span{font-size:40px;display:block}
+.av.on{border-color:var(--gold)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000c;color:#fff;padding:10px 20px;border-radius:999px;z-index:60;font-size:18px;max-width:90%;text-align:center}
+.confetti{position:fixed;top:-40px;font-size:30px;z-index:70;pointer-events:none;animation:fall 1.8s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+</style>
+<div class="modal hidden" id="heroModal">
+  <div class="mbox">
+    <h2 style="margin-top:0">Choose your hero</h2>
+    <input id="heroName" maxlength="16" placeholder="Your name">
+    <div class="avs" id="avPick"></div>
+    <button class="pbtn gold" id="heroSave" style="width:100%">Let's play! ⚽</button>
+  </div>
+</div>
+<div class="modal hidden" id="confirmModal">
+  <div class="mbox">
+    <h3 style="margin-top:0">Reset all progress?</h3>
+    <p>XP, trophies and practice history on this tablet will be cleared.</p>
+    <div class="row"><button class="pbtn alt" id="cNo">Cancel</button><button class="pbtn" style="background:var(--red);color:#fff" id="cYes">Reset</button></div>
+  </div>
+</div>
+<div class="toast hidden" id="toast"></div>
+
+<script>
+/* ================= DATA ================= */
+// [letter, translit, example word, word translit, meaning, emoji]
+const SWARA=[["ಅ","a","ಅಮ್ಮ","amma","Mother","👩"],["ಆ","aa","ಆನೆ","aane","Elephant","🐘"],["ಇ","i","ಇಲಿ","ili","Mouse","🐭"],["ಈ","ee","ಈಜು","eeju","Swim","🏊"],["ಉ","u","ಉಪ್ಪು","uppu","Salt","🧂"],["ಊ","oo","ಊಟ","ooTa","Meal","🍛"],["ಋ","ru","ಋಷಿ","rushi","Sage","🧘"],["ಎ","e","ಎಲೆ","ele","Leaf","🍃"],["ಏ","ae","ಏಣಿ","aeNi","Ladder","🪜"],["ಐ","ai","ಐದು","aidu","Five","🖐️"],["ಒ","o","ಒಂಟೆ","onTe","Camel","🐫"],["ಓ","oa","ಓಟ","oaTa","Race","🏃"],["ಔ","au","ಔಷಧಿ","aushadhi","Medicine","💊"]];
+const YOGA=[["ಅಂ","am","ಅಂಗಡಿ","angaDi","Shop","🏪"],["ಅಃ","aha","ದುಃಖ","duhkha","Sadness","😢"]];
+const VYAN=[["ಕ","ka","ಕಮಲ","kamala","Lotus","🪷"],["ಖ","kha","ಖಡ್ಗ","khaDga","Sword","🗡️"],["ಗ","ga","ಗಡಿಯಾರ","gaDiyaara","Clock","⏰"],["ಘ","gha","ಘಂಟೆ","ghanTe","Bell","🔔"],["ಙ","nga","","","Used inside words only",""],
+["ಚ","cha","ಚಮಚ","chamacha","Spoon","🥄"],["ಛ","chha","ಛತ್ರಿ","chhatri","Umbrella","☂️"],["ಜ","ja","ಜಿಂಕೆ","jinke","Deer","🦌"],["ಝ","jha","ಝರಿ","jhari","Stream","💧"],["ಞ","nya","","","Used inside words only",""],
+["ಟ","Ta","ಟೊಮೆಟೊ","TomeTo","Tomato","🍅"],["ಠ","Tha","ಠಾಣೆ","ThaaNe","Police station","🚓"],["ಡ","Da","ಡಬ್ಬ","Dabba","Box","📦"],["ಢ","Dha","ಢಕ್ಕೆ","Dhakke","Drum","🥁"],["ಣ","Na","ಬಾಣ","baaNa","Arrow","🏹"],
+["ತ","ta","ತರಕಾರಿ","tarakaari","Vegetables","🥕"],["ಥ","tha","ರಥ","ratha","Chariot","🛞"],["ದ","da","ದೀಪ","deepa","Lamp","🪔"],["ಧ","dha","ಧ್ವಜ","dhvaja","Flag","🚩"],["ನ","na","ನವಿಲು","navilu","Peacock","🦚"],
+["ಪ","pa","ಪುಸ್ತಕ","pustaka","Book","📚"],["ಫ","pha","ಫಲ","phala","Fruit","🍎"],["ಬ","ba","ಬಾಳೆಹಣ್ಣು","baaLehaNNu","Banana","🍌"],["ಭ","bha","ಭೂಮಿ","bhoomi","Earth","🌍"],["ಮ","ma","ಮರ","mara","Tree","🌳"],
+["ಯ","ya","ಯಂತ್ರ","yantra","Machine","⚙️"],["ರ","ra","ರೈಲು","railu","Train","🚂"],["ಲ","la","ಲಡ್ಡು","laDDu","Laddu","🍬"],["ವ","va","ವಿಮಾನ","vimaana","Aeroplane","✈️"],["ಶ","sha","ಶಾಲೆ","shaale","School","🏫"],["ಷ","Sha","ವರ್ಷ","varSha","Year","📆"],["ಸ","sa","ಸಿಂಹ","simha","Lion","🦁"],["ಹ","ha","ಹಸು","hasu","Cow","🐄"],["ಳ","La","ಗಿಳಿ","giLi","Parrot","🦜"]];
+const LETTERS=[...SWARA.map(a=>[...a,"Swara (vowel)"]),...YOGA.map(a=>[...a,"Yogavahaka"]),...VYAN.map(a=>[...a,"Vyanjana (consonant)"])].map(a=>({ch:a[0],tr:a[1],w:a[2],wtr:a[3],en:a[4],em:a[5],type:a[6],id:"L:"+a[0]}));
+
+// Kagunita vowel signs
+const SIGNS=[["","a"],["ಾ","aa"],["ಿ","i"],["ೀ","ee"],["ು","u"],["ೂ","oo"],["ೃ","ru"],["ೆ","e"],["ೇ","ae"],["ೈ","ai"],["ೊ","o"],["ೋ","oa"],["ೌ","au"],["ಂ","am"],["ಃ","aha"]];
+const KCONS=VYAN.filter(v=>v[0]!=="ಙ"&&v[0]!=="ಞ");
+
+// [kannada, translit, english, emoji, (numeral)]
+const CATS={
+numbers:{n:"Numbers",e:"🔢",items:[["ಒಂದು","ondu","One","1️⃣","೧"],["ಎರಡು","eraDu","Two","2️⃣","೨"],["ಮೂರು","mooru","Three","3️⃣","೩"],["ನಾಲ್ಕು","naalku","Four","4️⃣","೪"],["ಐದು","aidu","Five","5️⃣","೫"],["ಆರು","aaru","Six","6️⃣","೬"],["ಏಳು","aeLu","Seven","7️⃣","೭"],["ಎಂಟು","enTu","Eight","8️⃣","೮"],["ಒಂಬತ್ತು","ombattu","Nine","9️⃣","೯"],["ಹತ್ತು","hattu","Ten","🔟","೧೦"]]},
+football:{n:"Football",e:"⚽",items:[["ಚೆಂಡು","chenDu","Ball","⚽"],["ಆಟ","aaTa","Game","🎮"],["ಮೈದಾನ","maidaana","Ground","🏟️"],["ಓಡು","oaDu","Run","🏃"],["ಒದೆ","ode","Kick","🦶"],["ಗೆಲುವು","geluvu","Victory","🏆"],["ತಂಡ","tanDa","Team","👥"],["ಆಟಗಾರ","aaTagaara","Player","⛹️"],["ಗೋಲು","goalu","Goal","🥅"]]},
+hero:{n:"Hero words",e:"🦸",items:[["ವೀರ","veera","Hero","🦸"],["ಶಕ್ತಿ","shakti","Power","💪"],["ಧೈರ್ಯ","dhairya","Courage","🦁"],["ಹಾರು","haaru","Fly","🕊️"],["ರಕ್ಷಿಸು","rakShisu","Protect","🛡️"],["ಮಿಂಚು","minchu","Lightning","⚡"],["ಬೆಂಕಿ","benki","Fire","🔥"],["ಸ್ನೇಹಿತ","snaehita","Friend","🤝"]]},
+colours:{n:"Colours",e:"🎨",items:[["ಕೆಂಪು","kempu","Red","🔴"],["ಹಸಿರು","hasiru","Green","🟢"],["ಹಳದಿ","haLadi","Yellow","🟡"],["ನೀಲಿ","neeli","Blue","🔵"],["ಬಿಳಿ","biLi","White","⚪"],["ಕಪ್ಪು","kappu","Black","⚫"],["ಕಿತ್ತಳೆ","kittaLe","Orange","🟠"],["ನೇರಳೆ","naeraLe","Purple","🟣"]]},
+body:{n:"Body parts",e:"🖐️",items:[["ತಲೆ","tale","Head","🧑"],["ಕಣ್ಣು","kaNNu","Eye","👁️"],["ಕಿವಿ","kivi","Ear","👂"],["ಮೂಗು","moogu","Nose","👃"],["ಬಾಯಿ","baayi","Mouth","👄"],["ಕೈ","kai","Hand","✋"],["ಕಾಲು","kaalu","Leg","🦵"],["ಹಲ್ಲು","hallu","Tooth","🦷"],["ಕೂದಲು","koodalu","Hair","💇"]]},
+family:{n:"Family",e:"👨‍👩‍👦",items:[["ಅಮ್ಮ","amma","Mother","👩"],["ಅಪ್ಪ","appa","Father","👨"],["ಅಣ್ಣ","aNNa","Elder brother","👦"],["ಅಕ್ಕ","akka","Elder sister","👧"],["ತಮ್ಮ","tamma","Younger brother","🧒"],["ತಂಗಿ","tangi","Younger sister","👶"],["ಅಜ್ಜ","ajja","Grandfather","👴"],["ಅಜ್ಜಿ","ajji","Grandmother","👵"]]},
+animals:{n:"Animals & birds",e:"🐘",items:[["ನಾಯಿ","naayi","Dog","🐕"],["ಬೆಕ್ಕು","bekku","Cat","🐈"],["ಹಸು","hasu","Cow","🐄"],["ಆನೆ","aane","Elephant","🐘"],["ಸಿಂಹ","simha","Lion","🦁"],["ಹುಲಿ","huli","Tiger","🐅"],["ಕುದುರೆ","kudure","Horse","🐎"],["ಕೋತಿ","koati","Monkey","🐒"],["ಕಾಗೆ","kaage","Crow","🐦‍⬛"],["ಗಿಳಿ","giLi","Parrot","🦜"]]},
+fruits:{n:"Fruits",e:"🥭",items:[["ಮಾವಿನಹಣ್ಣು","maavinahaNNu","Mango","🥭"],["ಬಾಳೆಹಣ್ಣು","baaLehaNNu","Banana","🍌"],["ಸೇಬು","saebu","Apple","🍎"],["ದ್ರಾಕ್ಷಿ","draakShi","Grapes","🍇"],["ಕಿತ್ತಳೆ","kittaLe","Orange","🍊"],["ಅನಾನಸ್","anaanas","Pineapple","🍍"],["ಕಲ್ಲಂಗಡಿ","kallangaDi","Watermelon","🍉"]]},
+veg:{n:"Vegetables",e:"🥕",items:[["ಆಲೂಗಡ್ಡೆ","aaloogaDDe","Potato","🥔"],["ಈರುಳ್ಳಿ","eeruLLi","Onion","🧅"],["ಟೊಮೆಟೊ","TomeTo","Tomato","🍅"],["ಕ್ಯಾರೆಟ್","kyaareT","Carrot","🥕"],["ಬದನೆಕಾಯಿ","badanekaayi","Brinjal","🍆"],["ಸೌತೆಕಾಯಿ","soutekaayi","Cucumber","🥒"],["ಮೆಣಸಿನಕಾಯಿ","meNasinakaayi","Chilli","🌶️"]]},
+school:{n:"School",e:"🏫",items:[["ಶಾಲೆ","shaale","School","🏫"],["ಪುಸ್ತಕ","pustaka","Book","📚"],["ಗುರು","guru","Teacher","🧑‍🏫"],["ಮೇಜು","maeju","Table","🪵"],["ಕುರ್ಚಿ","kurchi","Chair","🪑"],["ಚೀಲ","cheela","Bag","🎒"],["ಪಾಠ","paaTha","Lesson","📖"]]},
+nature:{n:"Nature",e:"🌞",items:[["ಸೂರ್ಯ","soorya","Sun","☀️"],["ಚಂದ್ರ","chandra","Moon","🌙"],["ನಕ್ಷತ್ರ","nakShatra","Star","⭐"],["ಮಳೆ","maLe","Rain","🌧️"],["ನೀರು","neeru","Water","💧"],["ಹೂವು","hoovu","Flower","🌸"],["ಮರ","mara","Tree","🌳"],["ಆಕಾಶ","aakaasha","Sky","🌌"]]},
+days:{n:"Days",e:"📅",items:[["ಭಾನುವಾರ","bhaanuvaara","Sunday","☀️"],["ಸೋಮವಾರ","soamavaara","Monday","🌙"],["ಮಂಗಳವಾರ","mangaLavaara","Tuesday","🔴"],["ಬುಧವಾರ","budhavaara","Wednesday","🟢"],["ಗುರುವಾರ","guruvaara","Thursday","🟡"],["ಶುಕ್ರವಾರ","shukravaara","Friday","⚪"],["ಶನಿವಾರ","shanivaara","Saturday","⚫"]]}
+};
+const WORDS=[];Object.entries(CATS).forEach(([k,c])=>c.items.forEach(a=>WORDS.push({kn:a[0],tr:a[1],en:a[2],em:a[3],num:a[4]||null,cat:k,id:"W:"+k+":"+a[0]})));
+
+const OPP=[["ದೊಡ್ಡ","doDDa","Big","ಚಿಕ್ಕ","chikka","Small"],["ಬಿಸಿ","bisi","Hot","ತಣ್ಣನೆ","taNNane","Cold"],["ಹಗಲು","hagalu","Day","ರಾತ್ರಿ","raatri","Night"],["ಒಳಗೆ","oLage","Inside","ಹೊರಗೆ","horage","Outside"],["ಮೇಲೆ","maele","Up","ಕೆಳಗೆ","keLage","Down"],["ಹೊಸ","hosa","New","ಹಳೆಯ","haLeya","Old"],["ಹತ್ತಿರ","hattira","Near","ದೂರ","doora","Far"],["ಬೆಳಕು","beLaku","Light","ಕತ್ತಲೆ","kattale","Darkness"],["ಉದ್ದ","udda","Tall","ಗಿಡ್ಡ","giDDa","Short"],["ಒಳ್ಳೆಯ","oLLeya","Good","ಕೆಟ್ಟ","keTTa","Bad"],["ಗೆಲುವು","geluvu","Win","ಸೋಲು","soalu","Defeat"],["ಸುಖ","sukha","Happiness","ದುಃಖ","duhkha","Sadness"],["ಸತ್ಯ","satya","Truth","ಸುಳ್ಳು","suLLu","Lie"],["ಬಾ","baa","Come","ಹೋಗು","hoagu","Go"]].map(a=>({a:a[0],atr:a[1],aen:a[2],b:a[3],btr:a[4],ben:a[5],id:"O:"+a[0]}));
+const PLU=[["ಹುಡುಗ","huDuga","ಹುಡುಗರು","huDugaru","Boy"],["ಹುಡುಗಿ","huDugi","ಹುಡುಗಿಯರು","huDugiyaru","Girl"],["ಮರ","mara","ಮರಗಳು","maragaLu","Tree"],["ಪುಸ್ತಕ","pustaka","ಪುಸ್ತಕಗಳು","pustakagaLu","Book"],["ಹಸು","hasu","ಹಸುಗಳು","hasugaLu","Cow"],["ಹಕ್ಕಿ","hakki","ಹಕ್ಕಿಗಳು","hakkigaLu","Bird"],["ಮನೆ","mane","ಮನೆಗಳು","manegaLu","House"],["ಶಿಕ್ಷಕ","shikShaka","ಶಿಕ್ಷಕರು","shikShakaru","Teacher"],["ಹೂವು","hoovu","ಹೂವುಗಳು","hoovugaLu","Flower"],["ಆಟಗಾರ","aaTagaara","ಆಟಗಾರರು","aaTagaararu","Player"],["ಚೆಂಡು","chenDu","ಚೆಂಡುಗಳು","chenDugaLu","Ball"]].map(a=>({a:a[0],atr:a[1],b:a[2],btr:a[3],en:a[4],id:"P:"+a[0]}));
+const GEN=[["ಹುಡುಗ","huDuga","Boy","ಹುಡುಗಿ","huDugi","Girl"],["ಅಣ್ಣ","aNNa","Elder brother","ಅಕ್ಕ","akka","Elder sister"],["ತಮ್ಮ","tamma","Younger brother","ತಂಗಿ","tangi","Younger sister"],["ಅಜ್ಜ","ajja","Grandfather","ಅಜ್ಜಿ","ajji","Grandmother"],["ಅಪ್ಪ","appa","Father","ಅಮ್ಮ","amma","Mother"],["ರಾಜ","raaja","King","ರಾಣಿ","raaNi","Queen"],["ಶಿಕ್ಷಕ","shikShaka","Teacher (m)","ಶಿಕ್ಷಕಿ","shikShaki","Teacher (f)"],["ಗಂಡು","ganDu","Male","ಹೆಣ್ಣು","heNNu","Female"]].map(a=>({a:a[0],atr:a[1],aen:a[2],b:a[3],btr:a[4],ben:a[5],id:"G:"+a[0]}));
+const SENT=[[["ನಾನು","ಫುಟ್‌ಬಾಲ್","ಆಡುತ್ತೇನೆ"],"I play football. ⚽"],[["ನಾನು","ಶಾಲೆಗೆ","ಹೋಗುತ್ತೇನೆ"],"I go to school. 🏫"],[["ಇದು","ನನ್ನ","ಚೆಂಡು"],"This is my ball. ⚽"],[["ಆನೆ","ತುಂಬಾ","ದೊಡ್ಡದು"],"The elephant is very big. 🐘"],[["ಆಕಾಶ","ನೀಲಿಯಾಗಿದೆ"],"The sky is blue. 🌌"],[["ಹಸು","ಹಾಲು","ಕೊಡುತ್ತದೆ"],"The cow gives milk. 🐄"],[["ನಮ್ಮ","ತಂಡ","ಪಂದ್ಯ","ಗೆದ್ದಿತು"],"Our team won the match. 🏆"],[["ನಾನು","ಪ್ರತಿದಿನ","ಹಾಲು","ಕುಡಿಯುತ್ತೇನೆ"],"I drink milk every day. 🥛"],[["ಅಮ್ಮ","ರುಚಿಯಾದ","ಅಡುಗೆ","ಮಾಡುತ್ತಾರೆ"],"Mother cooks tasty food. 🍛"],[["ನನ್ನ","ಬಳಿ","ಒಂದು","ಕೆಂಪು","ಚೆಂಡು","ಇದೆ"],"I have a red ball. 🔴"],[["ಸೂರ್ಯ","ಪೂರ್ವದಲ್ಲಿ","ಹುಟ್ಟುತ್ತಾನೆ"],"The sun rises in the east. ☀️"],[["ಗಿಳಿ","ಹಸಿರು","ಬಣ್ಣದ","ಹಕ್ಕಿ"],"The parrot is a green bird. 🦜"]];
+
+const AVATARS=[["⚡","Lightning Striker"],["🛡️","Shield Keeper"],["🚀","Rocket Winger"],["☄️","Comet Captain"],["🌪️","Storm Defender"],["🔥","Blaze Midfielder"]];
+const RANKS=[[0,"Rookie 🌱"],[100,"Striker ⚽"],[300,"Captain 🎖️"],[700,"Super Hero 🦸"],[1500,"Legend 🏆"],[3000,"Kannada Champion 👑"]];
+const BADGES=[["first","⚽ First Goal"],["hat","🎩 Hat-trick (3 in a row)"],["ten","🔟 10 in a row"],["perfect","🧤 Perfect Shootout"],["letters","🔤 Saw all 49 letters"],["exam","🏆 18+ in Final Match"],["memory","🧠 Memory Master"],["builder","🧱 5 sentences built"],["trace","✍️ 3-star Tracer"],["streak3","🔥 3-day streak"],["xp500","⭐ 500 XP"]];
+
+/* ================= STATE ================= */
+const KEY="kannadaKicks_v1";
+let S={name:"",av:0,xp:0,items:{},badges:[],seen:[],combo:0,built:0,day:"",streak:0,bestExam:null};
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw));}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+(function streak(){const t=new Date().toISOString().slice(0,10);if(S.day===t)return;const y=new Date(Date.now()-864e5).toISOString().slice(0,10);S.streak=(S.day===y)?S.streak+1:1;S.day=t;if(S.streak>=3)S.badges.includes("streak3")||S.badges.push("streak3");save();})();
+
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function stat(id){return S.items[id]||{c:0,w:0,s:0};}
+function record(id,ok){const it=stat(id);if(ok){it.c++;it.s++;}else{it.w++;it.s=0;}S.items[id]=it;save();}
+function weight(id){const it=stat(id);return Math.max(0.2,1+2*it.w-0.3*Math.min(it.s,3)+(it.c+it.w===0?0.5:0));}
+let WEAK=false;
+function isWeak(id){const it=stat(id);return it.w>0&&it.s<2;}
+function pickW(pool){let p=pool;if(WEAK){const f=pool.filter(x=>isWeak(x.id));if(f.length)p=f;}const ws=p.map(x=>weight(x.id));let r=Math.random()*ws.reduce((a,b)=>a+b,0);for(let i=0;i<p.length;i++){r-=ws[i];if(r<=0)return p[i];}return p[p.length-1];}
+function addXP(n){S.xp+=n;if(S.xp>=500)badge("xp500");save();renderTop();}
+function badge(k){if(S.badges.includes(k))return;S.badges.push(k);save();const b=BADGES.find(x=>x[0]===k);toast("🏅 New trophy: "+b[1]);confetti();}
+function rankOf(xp){let r=RANKS[0],n=null;for(let i=0;i<RANKS.length;i++){if(xp>=RANKS[i][0]){r=RANKS[i];n=RANKS[i+1]||null;}}return{r,n};}
+
+/* ================= SPEECH ================= */
+let knVoice=null;
+function findVoice(){try{const vs=speechSynthesis.getVoices();knVoice=vs.find(v=>/^kn/i.test(v.lang))||null;}catch(e){}}
+try{findVoice();speechSynthesis.onvoiceschanged=findVoice;}catch(e){}
+let warned=false;
+function say(text,tr){
+  try{
+    if(!("speechSynthesis" in window))throw 0;
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);u.lang="kn-IN";u.rate=0.8;if(knVoice)u.voice=knVoice;
+    speechSynthesis.speak(u);
+    if(!knVoice&&tr){toast("🔊 "+tr+(warned?"":"  (no Kannada voice on this device)"));warned=true;}
+  }catch(e){if(tr)toast("🔊 "+tr);}
+}
+let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.remove("hidden");clearTimeout(tt);tt=setTimeout(()=>t.classList.add("hidden"),2600);}
+function confetti(){const em=["⚽","⭐","🏆","🎉","✨"];for(let i=0;i<18;i++){const d=document.createElement("div");d.className="confetti";d.textContent=pick(em);d.style.left=Math.random()*100+"vw";d.style.animationDelay=Math.random()*.6+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),2600);}}
+
+/* ================= NAV ================= */
+const SCREENS=["home","book","letters","kagunita","words","trace","shoot","exam","memory","builder","grammar","coach"];
+const TITLES={home:"⚽ Kannada Kicks",book:"📖 My Textbook",letters:"🔤 Akshara Academy",kagunita:"🧩 Kagunita Lab",words:"📚 Word Vault",trace:"✍️ Trace Training",shoot:"⚽ Penalty Shootout",exam:"🏆 Final Match",memory:"🃏 Memory Match",builder:"🧱 Sentence Builder",grammar:"💪 Grammar Gym",coach:"📊 Coach's Corner"};
+function go(name,arg){
+  SCREENS.forEach(s=>$("s-"+s).classList.toggle("hidden",s!==name));
+  $("backBtn").classList.toggle("hidden",name==="home");$("title").textContent=TITLES[name];
+  window.scrollTo(0,0);try{speechSynthesis.cancel();}catch(e){}
+  ({home:renderHome,book:()=>renderBook(arg),letters:renderLetters,kagunita:renderKag,words:renderWords,trace:()=>initTrace(arg),shoot:()=>initShoot(arg),exam:initExam,memory:()=>initMemory(arg),builder:initBuilder,grammar:renderGrammar,coach:renderCoach})[name]();
+}
+$("backBtn").onclick=()=>{WEAK=false;go("home");};
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(!g)return;const [n,a]=g.dataset.go.split(":");go(n,a);});
+function renderTop(){$("xpChip").textContent="⭐ "+S.xp+" XP";$("streakChip").textContent="🔥 "+S.streak;}
+
+/* ================= HOME ================= */
+const MISSIONS=[["letters","🔤","Akshara Academy","All 49 letters: ಸ್ವರ & ವ್ಯಂಜನ"],["kagunita","🧩","Kagunita Lab","ಕ ಕಾ ಕಿ ಕೀ… every form"],["words","📚","Word Vault","12 word teams to learn"],["trace","✍️","Trace Training","Write letters with your finger"],["shoot","⚽","Penalty Shootout","Answer right = GOAL!"],["memory","🃏","Memory Match","Find the word pairs"],["builder","🧱","Sentence Builder","Pass words into a sentence"],["grammar","💪","Grammar Gym","Opposites, plurals, gender"],["coach","📊","Coach's Corner","Progress for parents"]];
+function renderHome(){
+  renderTop();const a=AVATARS[S.av]||AVATARS[0];
+  $("hAvatar").textContent=a[0];$("hName").textContent=(S.name||"Hero")+" · "+a[1];
+  const {r,n}=rankOf(S.xp);$("hRank").textContent=r[1];
+  $("hBar").style.width=n?Math.round((S.xp-r[0])/(n[0]-r[0])*100)+"%":"100%";
+  $("hNext").textContent=n?(n[0]-S.xp)+" XP to "+n[1]:"Top rank reached!";
+  const weakN=Object.keys(S.items).filter(isWeak).length;
+  let h=`<button class="mcard big" data-go="exam"><span class="ic">🏆</span><span><b>The Final Match</b><br><small style="color:#e9dcff">20-question test practice${S.bestExam!=null?" · Best: "+S.bestExam+"/20":""}</small></span></button>`;
+  h+=`<button class="mcard book" data-go="book"><span class="ic">📖</span><span><b>My Textbook · ಕಲಿ ಕನ್ನಡ ೪</b><br><small style="color:#d6ffe9">16 school lessons: meanings, facts, book questions</small></span></button>`;
+  if(weakN)h+=`<button class="mcard weak" id="weakBtn"><span class="ic">🎯</span><span><b>Weak Spot Drill</b><br><small style="color:#ffe1d1">${weakN} items need practice. Fix them now!</small></span></button>`;
+  h+=MISSIONS.map(m=>`<button class="mcard" data-go="${m[0]}"><span class="ic">${m[1]}</span><b>${m[2]}</b><small>${m[3]}</small></button>`).join("");
+  $("missionGrid").innerHTML=h;
+  if(weakN)$("weakBtn").onclick=()=>{WEAK=true;go("shoot","mixed");};
+  $("badgeRow").innerHTML=BADGES.map(b=>`<span class="badge ${S.badges.includes(b[0])?"on":""}">${b[1]}</span>`).join("");
+  if(!S.name)openHero();
+}
+function openHero(){
+  $("heroModal").classList.remove("hidden");$("heroName").value=S.name||"";let sel=S.av||0;
+  const draw=()=>{$("avPick").innerHTML=AVATARS.map((a,i)=>`<button class="av ${i===sel?"on":""}" data-i="${i}"><span>${a[0]}</span>${a[1]}</button>`).join("");$("avPick").querySelectorAll(".av").forEach(b=>b.onclick=()=>{sel=+b.dataset.i;draw();});};draw();
+  $("heroSave").onclick=()=>{S.name=$("heroName").value.trim()||"Hero";S.av=sel;save();$("heroModal").classList.add("hidden");renderHome();};
+}
+$("editHero").onclick=openHero;
+
+/* ================= LETTERS ================= */
+let lTab="swara",lCur=LETTERS[0];
+function renderLetters(){
+  const tabs=[["swara","ಸ್ವರಗಳು · Vowels (13)"],["yoga","ಯೋಗವಾಹಕ (2)"],["vyan","ವ್ಯಂಜನಗಳು · Consonants (34)"]];
+  $("letterTabs").innerHTML=tabs.map(t=>`<button class="tab kn ${t[0]===lTab?"on":""}" data-t="${t[0]}">${t[1]}</button>`).join("");
+  $("letterTabs").querySelectorAll(".tab").forEach(b=>b.onclick=()=>{lTab=b.dataset.t;renderLetters();});
+  const list=LETTERS.filter(l=>lTab==="swara"?l.type.startsWith("Swara"):lTab==="yoga"?l.type==="Yogavahaka":l.type.startsWith("Vyanjana"));
+  if(!list.includes(lCur))lCur=list[0];
+  $("letterGrid").innerHTML=list.map((l,i)=>`<button class="ltile ${S.seen.includes(l.ch)?"seen":""}" data-i="${i}"><span class="k">${l.ch}</span><span class="t">${l.tr}</span></button>`).join("");
+  $("letterGrid").querySelectorAll(".ltile").forEach(b=>b.onclick=()=>{lCur=list[+b.dataset.i];showLetter(true);renderLetters();});
+  showLetter(false);
+}
+function showLetter(speak){
+  const l=lCur;$("lpBig").textContent=l.ch;$("lpTr").textContent=l.tr;$("lpType").textContent="· "+l.type;
+  $("lpEx").innerHTML=l.w?`${l.em} <b>${l.w}</b> <span class="note">(${l.wtr}) = ${l.en}</span>`:`<span class="note">${l.en}</span>`;
+  if(speak){say(l.ch,l.tr);if(!S.seen.includes(l.ch)){S.seen.push(l.ch);save();if(S.seen.length>=49)badge("letters");}}
+}
+$("lpSay").onclick=()=>{say(lCur.ch,lCur.tr);if(lCur.w)setTimeout(()=>say(lCur.w,lCur.wtr),900);};
+$("lpTrace").onclick=()=>go("trace",lCur.ch);
+
+/* ================= KAGUNITA ================= */
+let kCur=0;
+const kBase=tr=>tr.replace(/a$/,"");
+function kForms(c){return SIGNS.map(s=>({k:c[0]+s[0],tr:kBase(c[1])+s[1],sign:s[0]?"◌"+s[0]:"—"}));}
+function renderKag(){
+  $("kChips").innerHTML=KCONS.map((c,i)=>`<button class="chip ${i===kCur?"on":""}" data-i="${i}">${c[0]}</button>`).join("");
+  $("kChips").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{kCur=+b.dataset.i;renderKag();});
+  const f=kForms(KCONS[kCur]);
+  $("kGrid").innerHTML=f.map((x,i)=>`<button class="ktile" data-i="${i}"><div class="k">${x.k}</div><div class="t">${x.tr}</div><div class="s">${x.sign}</div></button>`).join("");
+  $("kGrid").querySelectorAll(".ktile").forEach(b=>b.onclick=()=>{const x=f[+b.dataset.i];say(x.k,x.tr);});
+}
+
+/* ================= WORDS ================= */
+let wCat="numbers";
+function renderWords(){
+  $("catChips").innerHTML=Object.entries(CATS).map(([k,c])=>`<button class="tab ${k===wCat?"on":""}" data-k="${k}">${c.e} ${c.n}</button>`).join("");
+  $("catChips").querySelectorAll(".tab").forEach(b=>b.onclick=()=>{wCat=b.dataset.k;renderWords();});
+  const list=WORDS.filter(w=>w.cat===wCat);
+  $("wordGrid").innerHTML=list.map((w,i)=>`<button class="wcard ${stat(w.id).s>=3?"m":""}" data-i="${i}"><div class="e">${w.em}</div><div class="k kn">${w.kn}${w.num?" <span style='color:var(--gold)'>"+w.num+"</span>":""}</div><div class="t">${w.tr}</div><div class="en">${w.en}</div></button>`).join("");
+  $("wordGrid").querySelectorAll(".wcard").forEach(b=>b.onclick=()=>{const w=list[+b.dataset.i];say(w.kn,w.tr);});
+}
+$("wQuiz").onclick=()=>go("shoot","cat-"+wCat);
+$("wMem").onclick=()=>go("memory",wCat);
+
+/* ================= QUESTIONS ================= */
+function opt(val,html,cls){return{val,html,cls:cls||""};}
+function knOpt(kn,tr){return opt(kn,`<span class="kn">${kn}</span><span class="sub">${tr}</span>`);}
+function fill(correct,pool,n,key){const out=[correct];for(const x of shuffle(pool)){if(out.length>=n)break;if(!out.some(o=>key(o)===key(x)))out.push(x);}return shuffle(out);}
+const Q={
+ letterSound(){const L=pickW(LETTERS);const os=fill(L,LETTERS,4,x=>x.tr);return{id:L.id,prompt:"How do you say this letter?",big:L.ch,say:[L.ch,L.tr],options:os.map(x=>opt(x.tr,x.tr)),ans:L.tr,exp:`${L.ch} = <b>${L.tr}</b>${L.w?" · "+L.em+" "+L.w+" ("+L.en+")":""}`};},
+ soundLetter(){const L=pickW(LETTERS);const os=fill(L,LETTERS,4,x=>x.ch);return{id:L.id,prompt:`Which letter says “<b style="color:var(--gold)">${L.tr}</b>”?`,say:[L.ch,L.tr],options:os.map(x=>opt(x.ch,x.ch,"big")),ans:L.ch,exp:`“${L.tr}” is written <b>${L.ch}</b>`};},
+ letterStart(){const pool=LETTERS.filter(l=>l.w&&l.w.startsWith(l.ch)&&!(l.ch==="ಅ"));const L=pickW(pool);const others=pool.filter(x=>!x.w.startsWith(L.ch));const os=fill(L,others,4,x=>x.w);return{id:L.id,prompt:`Which word starts with <b class="kn" style="color:var(--gold);font-size:34px">${L.ch}</b> ?`,say:[L.ch,L.tr],options:os.map(x=>opt(x.w,`<span class="kn">${x.em} ${x.w}</span><span class="sub">${x.en}</span>`)),ans:L.w,exp:`${L.em} <b>${L.w}</b> (${L.wtr}) starts with ${L.ch}`};},
+ kagunita(){const c=pick(KCONS);const f=kForms(c);const t=pick(f.slice(1,13));const id="K:"+t.k;const os=fill(t,f.slice(0,13),4,x=>x.k);return{id,prompt:`Which letter says “<b style="color:var(--gold)">${t.tr}</b>”?`,say:[t.k,t.tr],options:os.map(x=>opt(x.k,x.k,"big")),ans:t.k,exp:`${c[0]} + ${t.sign} = <b>${t.k}</b> (${t.tr})`};},
+ wordMeaning(pool){const W=pickW(pool||WORDS);const os=fill(W,(pool&&pool.length>=4)?pool:WORDS,4,x=>x.en);return{id:W.id,prompt:"What does this word mean?",big:W.kn,bigSmall:W.kn.length>5,sub:W.tr,say:[W.kn,W.tr],options:os.map(x=>opt(x.en,`${x.em} ${x.en}`)),ans:W.en,exp:`${W.em} <b class="kn">${W.kn}</b> (${W.tr}) = ${W.en}`};},
+ meaningWord(pool){const W=pickW(pool||WORDS);const os=fill(W,(pool&&pool.length>=4)?pool:WORDS,4,x=>x.kn);return{id:W.id,prompt:`Which is <b style="color:var(--gold)">${W.em} ${W.en}</b> in Kannada?`,options:os.map(x=>knOpt(x.kn,x.tr)),ans:W.kn,exp:`${W.en} = <b class="kn">${W.kn}</b> (${W.tr})`,sayAfter:[W.kn,W.tr]};},
+ numeral(){const nums=WORDS.filter(w=>w.cat==="numbers");const W=pickW(nums);const os=fill(W,nums,4,x=>x.kn);return{id:W.id,prompt:"Which word matches this Kannada number?",big:W.num,options:os.map(x=>knOpt(x.kn,x.tr)),ans:W.kn,exp:`${W.num} = <b class="kn">${W.kn}</b> (${W.tr}) = ${W.en}`,sayAfter:[W.kn,W.tr]};},
+ opposite(){const O=pickW(OPP);const flip=Math.random()<.5;const q=flip?[O.b,O.btr,O.ben]:[O.a,O.atr,O.aen],a=flip?[O.a,O.atr,O.aen]:[O.b,O.btr,O.ben];const pool=OPP.filter(x=>x!==O).flatMap(x=>[[x.a,x.atr],[x.b,x.btr]]);const os=shuffle([a,...shuffle(pool).slice(0,3)]);return{id:O.id,prompt:"ವಿರುದ್ಧ ಪದ · What is the OPPOSITE of",big:q[0],sub:`${q[1]} · ${q[2]}`,say:[q[0],q[1]],options:os.map(x=>knOpt(x[0],x[1])),ans:a[0],exp:`<b class="kn">${q[0]}</b> (${q[2]}) ↔ <b class="kn">${a[0]}</b> (${a[2]})`};},
+ plural(){const P=pickW(PLU);const wrong=[P.a+"ಗಳು",P.a+"ರು",P.a.replace(/[ಾ-ೌ]$/,"")+"ಯರು",pick(PLU.filter(x=>x!==P)).b].filter(x=>x!==P.b);const os=shuffle([P.b,...shuffle([...new Set(wrong)]).slice(0,3)]);return{id:P.id,prompt:"ಬಹುವಚನ · Make it MANY (plural):",big:P.a,sub:`${P.atr} · one ${P.en.toLowerCase()}`,say:[P.a,P.atr],options:os.map(x=>opt(x,`<span class="kn">${x}</span>`)),ans:P.b,exp:`<b class="kn">${P.a}</b> → <b class="kn">${P.b}</b> (${P.btr})`};},
+ gender(){const G=pickW(GEN);const flip=Math.random()<.5;const q=flip?[G.b,G.btr,G.ben]:[G.a,G.atr,G.aen],a=flip?[G.a,G.atr,G.aen]:[G.b,G.btr,G.ben];const pool=GEN.filter(x=>x!==G).map(x=>flip?[x.a,x.atr]:[x.b,x.btr]);const os=shuffle([a,...shuffle(pool).slice(0,3)]);return{id:G.id,prompt:"ಲಿಂಗ · Change the gender of",big:q[0],sub:`${q[1]} · ${q[2]}`,say:[q[0],q[1]],options:os.map(x=>knOpt(x[0],x[1])),ans:a[0],exp:`<b class="kn">${q[0]}</b> (${q[2]}) ↔ <b class="kn">${a[0]}</b> (${a[2]})`};}
+};
+const TOPICS={
+ letters:{n:"🔤 Letters",d:"Sounds of ಸ್ವರ & ವ್ಯಂಜನ",g:["letterSound","soundLetter","letterStart"]},
+ kagunita:{n:"🧩 Kagunita",d:"ಕ ಕಾ ಕಿ ಕೀ …",g:["kagunita"]},
+ words:{n:"📚 Words",d:"Meanings from all word teams",g:["wordMeaning","meaningWord","numeral"]},
+ grammar:{n:"💪 Grammar",d:"Opposites, plurals, gender",g:["opposite","plural","gender"]},
+ mixed:{n:"🌟 Mixed",d:"A bit of everything",g:["letterSound","soundLetter","letterStart","kagunita","wordMeaning","meaningWord","numeral","opposite","plural","gender"]}
+};
+/* ================= TEXTBOOK: KALI KANNADA 4 ================= */
+/* M = ಅರ್ಥ ತಿಳಿಯಿರಿ (word-meaning) as "word-meaning;..." · X = exercises [question, answer, [3 wrong], english hint] */
+const BOOK=[
+{n:1,p:1,em:"🏛️",t:"ಪದ್ಯ",kn:"ಸಾವಿರ ಕಂಬಗಳಾಗೋಣ",en:"Let's be a thousand pillars",by:"ಆನೇಕಲ್ ಕೃಷ್ಣಮೂರ್ತಿ ಕಾಟಿ",
+ about:"A patriotic poem. Just as the famous thousand-pillar temple (basadi) of Moodabidire stands on its pillars, all of us should hold up our country India together — with equality, love and strength.",
+ facts:["ಕವಿ: ಆನೇಕಲ್ ಕೃಷ್ಣಮೂರ್ತಿ ಕಾಟಿ","ಈ ಪದ್ಯವನ್ನು ‘ಸ್ವಾತಂತ್ರ್ಯ ಸಿಂಧೂರ’ ಕೃತಿಯಿಂದ ಆರಿಸಲಾಗಿದೆ","ಸಾವಿರ ಕಂಬದ ಬಸದಿ ಇರುವುದು ಮೂಡಬಿದಿರೆಯಲ್ಲಿ"],
+ M:"ರಕ್ಷಣೆ-ಕಾಪಾಡುವಿಕೆ, ಸಂರಕ್ಷಿಸುವಿಕೆ;ಸೈನಿಕ-ಯೋಧ, ಭಟ;ಸಾರ್ಥಕ-ಸಫಲವಾದುದು, ಪ್ರಯೋಜನಕಾರಿ;ವೈವಿಧ್ಯ-ವಿವಿಧತೆ, ನಾನಾ ಪ್ರಕಾರ;ಸಮತೆ-ಸಾದೃಶ್ಯ, ಸಮಾನತೆ;ಮಮತೆ-ಮಮಕಾರ, ಪ್ರೀತಿ;ಬಿತ್ತೋಣ-ಬೀಜ ಹಾಕೋಣ, ಹರಡೋಣ;ತೊರೆ-ಬಿಡು, ತ್ಯಜಿಸು;ಬಲಿಷ್ಠ-ಬಲಶಾಲಿ, ಶಕ್ತಿವಂತ",
+ X:[["ಭಾರತ ಮಾತೆಯ ಮಂದಿರಕೆ ____ ಕಂಬಗಳಾಗೋಣ","ಸಾವಿರ",["ರಕ್ಷಣೆಗೆ","ಬಲಿಷ್ಠ","ಸಮತೆಯ"],"Fill the blank"],
+    ["ಭಾರತ ಭೂಮಿಯ ____ ಕೋಟಿ ಸೈನಿಕರಾಗೋಣ","ರಕ್ಷಣೆಗೆ",["ಸಾವಿರ","ಬಲಿಷ್ಠ","ಮಾನವತೆಯನು"],"Fill the blank"],
+    ["ದ್ವೇಷ-ಅಸೂಯೆ ತೊರೆಯೋಣ ____ ಭಾರತ ಕಟ್ಟೋಣ","ಬಲಿಷ್ಠ",["ಸಾವಿರ","ರಕ್ಷಣೆಗೆ","ಸಮತೆಯ"],"Fill the blank"],
+    ["ಸಾವಿರ ಕಂಬದ ಬಸದಿ ಎಲ್ಲಿದೆ?","ಮೂಡಬಿದಿರೆ",["ಶ್ರೀರಂಗಪಟ್ಟಣ","ಧಾರವಾಡ","ಮೈಸೂರು"],"Where is the thousand-pillar temple?"],
+    ["‘ಸಾವಿರ ಕಂಬಗಳಾಗೋಣ’ ಪದ್ಯವನ್ನು ಯಾವ ಕೃತಿಯಿಂದ ಆರಿಸಲಾಗಿದೆ?","ಸ್ವಾತಂತ್ರ್ಯ ಸಿಂಧೂರ",["ಬಾರೋ ಚಂದ್ರಮ","ಜೀವಲಹರಿ","ನಾಕುತಂತಿ"],"Which book is the poem from?"]]},
+{n:2,p:1,em:"🐍",t:"ಗದ್ಯ",kn:"ಜೀವ ದಯೆ",en:"Kindness to living beings",by:"ಪ್ರೇಮಾ ಶಿವಾನಂದ",
+ about:"Friends Ranga and Sadhik see a snake. When Ajji is bitten, she is taken to hospital — the snake turns out to be non-poisonous and she is fine. The lesson: snakes also have a right to live; we have no right to kill them.",
+ facts:["ಲೇಖಕಿ: ಶ್ರೀಮತಿ ಪ್ರೇಮಾ ಶಿವಾನಂದ","ಇವರು ವಿಜಯಪುರ ಜಿಲ್ಲೆಯವರು","ಮಕ್ಕಳ ಮನಸ್ಸನ್ನು ಅರಳಿಸಬಲ್ಲ ಕತೆಗಳನ್ನು ಬರೆದಿದ್ದಾರೆ"],
+ M:"ಆಸಕ್ತಿ-ಶ್ರದ್ಧೆ;ಅಭಿರುಚಿ-ಆಸಕ್ತಿ, ಒಲವು;ಖುಷಿ-ಹಿಗ್ಗು, ಸಂತೋಷ;ನಿತ್ಯ-ಪ್ರತಿದಿನ;ಹುಷಾರು-ಎಚ್ಚರಿಕೆ, ಜೋಪಾನ;ಗಾಬರಿ-ಭಯ, ಅಂಜಿಕೆ;ಆತುರ-ಅವಸರ;ಪೊದೆ-ಮೆಳೆ, ಪೊದರು;ವಿಷ-ನಂಜು, ಪಾಷಾಣ;ಗದರು-ಅಬ್ಬರಿಸು;ಬಯ್ಯು-ಕಠಿಣವಾಗಿ ನುಡಿ, ನಿಂದಿಸು;ಹಕ್ಕು-ಅಧಿಕಾರ, ಸ್ವಾಮ್ಯ;ಅರಿವು-ತಿಳುವಳಿಕೆ, ಎಚ್ಚರ;ಆಲಂಗಿಸು-ಅಪ್ಪಿಕೊಳ್ಳು, ತಬ್ಬಿಕೊಳ್ಳು;ಚಿಕಿತ್ಸೆ-ರೋಗವನ್ನು ಗುಣಪಡಿಸಲು ಮಾಡುವ ವೈದ್ಯೋಪಚಾರ;ಪ್ರಾಣ-ಉಸಿರಾಟ, ಜೀವಿಯಲ್ಲಿರುವ ಚೈತನ್ಯ",
+ X:[["ಹಾವನ್ನು ಕೊಲ್ಲುವ ____ ನಮಗಿಲ್ಲ","ಹಕ್ಕು",["ಆಸೆ","ಖುಷಿ","ಗಾಬರಿ"],"Fill the blank"],
+    ["ರಂಗನ ಗೆಳೆಯನ ಹೆಸರೇನು?","ಸಾಧಿಕ್",["ಸೇತು","ಬಾಲು","ಕೆಂಪರಾಜು"],"Ranga's friend's name?"],
+    ["ಹಾವು ಯಾರನ್ನು ಕಚ್ಚಿತು?","ಅಜ್ಜಿ",["ರಂಗ","ಸಾಧಿಕ್","ಅಪ್ಪ"],"Who did the snake bite?"],
+    ["ಅಜ್ಜಿಗೆ ಕಚ್ಚಿದ ಹಾವು ಎಂಥದ್ದು?","ವಿಷವಿಲ್ಲದ ಹಾವು",["ನಾಗರಹಾವು","ಕಾಳಿಂಗ ಸರ್ಪ","ವಿಷದ ಹಾವು"],"What kind of snake was it?"]]},
+{n:3,p:1,em:"🥭",t:"ನಾಟಕ",kn:"ಹಂಚಿ ತಿನ್ನೋಣ",en:"Let's share and eat",by:"",
+ about:"A short play. Balu and Sethu fight over one mango in the backyard (ಹಿತ್ತಲು) and it gets squashed. An elder shows them that fighting gains nothing, knocks down another mango and they share it happily.",
+ facts:["ಇದು ಒಂದು ಕಿರು ನಾಟಕ","ಜಗಳವಾಡಿದ ಹುಡುಗರು: ಬಾಲು ಮತ್ತು ಸೇತು","ಪಾಠದ ಸಂದೇಶ: ಹಂಚಿ ತಿಂದರೆ ಎಲ್ಲರಿಗೂ ಸಂತೋಷ"],
+ M:"ತಾಗಿ-ಹತ್ತಿರ;ಒಗೆ-ಬಿಸಾಕು;ವಿಪರೀತ-ಅತಿಯಾಗಿ;ಕಸಿಯು-ಕಿತ್ತುಕೊಳ್ಳು, ಸೆಳೆದುಕೊಳ್ಳು;ಜಗಳ-ಗಲಾಟೆ;ಹೊರಳಾಡು-ಉರುಳಾಡು;ನಜ್ಜುಗುಜ್ಜಾಗು-ಜಜ್ಜಿ ಹೋಗು;ವಠಾರ-ಸಾಲು ಮನೆಗಳಿರುವ ತಾಣ;ಹಿತ್ತಿಲು-ಮನೆಯ ಹಿಂದಿನ ಆವರಣದ ಒಳಗಿನ ಜಾಗ",
+ X:[["ನೀವು ಇಬ್ಬರೂ ____ ಹೋಗುವ ಹುಡುಗರು","ಶಾಲೆಗೆ",["ಜಗಳ","ಮನಸ್ಸಿದೆ","ತಿಂದಿದ್ದರೆ"],"Fill the blank"],
+    ["____ ಮಾಡಿ ಏನು ಲಾಭವಾಯಿತು?","ಜಗಳ",["ಶಾಲೆಗೆ","ಮನಸ್ಸಿದೆ","ತಿಂದಿದ್ದರೆ"],"Fill the blank"],
+    ["ಹಂಚಿ ____ ಇಬ್ಬರಿಗೂ ಸಂತೋಷವಾಗುತ್ತಿತ್ತು","ತಿಂದಿದ್ದರೆ",["ಜಗಳ","ಶಾಲೆಗೆ","ಲಾಭವಾಯಿತು"],"Fill the blank"],
+    ["ನಿಮ್ಮಲ್ಲಿ ತಪ್ಪನ್ನು ತಿದ್ದಿಕೊಳ್ಳುವ ____","ಮನಸ್ಸಿದೆ",["ಜಗಳ","ಶಾಲೆಗೆ","ತಿಂದಿದ್ದರೆ"],"Fill the blank"],
+    ["ಹುಡುಗರು ಯಾವ ಹಣ್ಣಿಗಾಗಿ ಜಗಳವಾಡಿದರು?","ಮಾವಿನ ಹಣ್ಣು",["ಬಾಳೆ ಹಣ್ಣು","ಸೇಬು","ಹಲಸಿನ ಹಣ್ಣು"],"Which fruit did they fight over?"],
+    ["ಜಗಳವಾಡಿದ ಹುಡುಗರು ಯಾರು?","ಬಾಲು ಮತ್ತು ಸೇತು",["ರಂಗ ಮತ್ತು ಸಾಧಿಕ್","ಗೀತಾ ಮತ್ತು ಫರ್ಜಾನಾ","ಅಕ್ಬರ್ ಮತ್ತು ಬೀರಬಲ್ಲ"],"Who were fighting?"],
+    ["ಆಸೆ - ವಿರುದ್ಧ ಪದ","ನಿರಾಸೆ",["ಅನಾಸೆ","ದುರಾಸೆ","ಆಸೆಗಳು"],"Opposite"],
+    ["ನಂಬಿಕೆ - ವಿರುದ್ಧ ಪದ","ಅಪನಂಬಿಕೆ",["ನಿರ್ನಂಬಿಕೆ","ದುರ್ನಂಬಿಕೆ","ನಂಬಿದ"],"Opposite"],
+    ["ಸಂದೇಹ - ವಿರುದ್ಧ ಪದ","ನಿಸ್ಸಂದೇಹ",["ಅಸಂದೇಹ","ಅಪಸಂದೇಹ","ಸಂದೇಹಗಳು"],"Opposite"],
+    ["ಅನುಕೂಲ - ವಿರುದ್ಧ ಪದ","ಅನಾನುಕೂಲ",["ನಿರನುಕೂಲ","ಅಪನುಕೂಲ","ಸುಕೂಲ"],"Opposite"]],
+ GADE:[["ಹಾಸಿಗೆ ಇದ್ದಷ್ಟು","ಕಾಲು ಚಾಚು","Live within your means"],["ಮೂರ್ತಿ ಚಿಕ್ಕದಾದರೂ","ಕೀರ್ತಿ ದೊಡ್ಡದು","Small in size, big in fame"],["ಕೊಟ್ಟದ್ದು ತನಗೆ","ಬಚ್ಚಿಟ್ಟದ್ದು ಪರರಿಗೆ","What you give comes back to you"],["ಕುಂಬಾರನಿಗೆ ವರುಷ","ದೊಣ್ಣೆಗೆ ನಿಮಿಷ","Years to build, a minute to break"],["ಅಡಿಕೆಗೆ ಹೋದ ಮಾನ","ಆನೆ ಕೊಟ್ಟರೂ ಬಾರದು","Lost respect never comes back"],["ತುಂಬಿದ ಕೊಡ","ತುಳುಕುವುದಿಲ್ಲ","Truly wise people don't show off"],["ಕೈಕೆಸರಾದರೆ","ಬಾಯಿ ಮೊಸರು","Hard work brings rewards"]]},
+{n:4,p:1,em:"🦷",t:"ಪದ್ಯ",kn:"ಹಲ್ಲು ತಪಾಸಣೆ",en:"Dental check-up",by:"ಎಚ್.ಕೆ. ಅವಟಿ",
+ about:"A funny poem. A dentist comes to school to check the children's teeth — and finds pockets full of sweets and snacks, and teeth with cavities!",
+ facts:["ಕವಿ: ಶ್ರೀ ಎಚ್.ಕೆ. ಅವಟಿ","ಇವರು ವಿಜಯಪುರ ಜಿಲ್ಲೆಯ ಮುದ್ದೇಬಿಹಾಳ ತಾಲ್ಲೂಕಿನ ‘ಸರೂರ’ದವರು","ಪದ್ಯವನ್ನು ‘ಬಾರೋ ಚಂದ್ರಮ’ ಕೃತಿಯಿಂದ ಆರಿಸಲಾಗಿದೆ"],
+ M:"ವೈದ್ಯ-ಚಿಕಿತ್ಸಕ, ರೋಗಗಳಿಗೆ ಔಷಧಿ ನೀಡುವವನು;ಪಟಾಣಿ-ಸಣ್ಣ, ಚಿಕ್ಕ;ತಿನಿಸು-ತಿಂಡಿ, ತಿನ್ನುವ ಪದಾರ್ಥ;ಹುಳುಕು-ಹುಳು ಹತ್ತಿರುವುದು;ಕಡಲೆ-ಹುರಿಗಡಲೆ;ಶೇಂಗಾ-ನೆಲಗಡಲೆ;ತಪಾಸಣೆ-ಪರಿಶೀಲನೆ, ಕೂಲಂಕಷವಾದ ವಿಚಾರಣೆ;ಜೇಬು-ಉಡುಪಿನ ಪಕ್ಕದ ಸಣ್ಣ ಚೀಲ, ಕಿಸೆ;ಬೆಂಡು ಬತ್ತಾಸು-ಜಾತ್ರೆಯಲ್ಲಿ ಸಿಗುವ ಸಿಹಿತಿಂಡಿ;ಒಸಡು-ಹಲ್ಲುಗಳಿಗೆ ಆಧಾರವಾಗಿರುವ ಮಾಂಸಖಂಡ",
+ X:[["ಮಕ್ಕಳ ಹಲ್ಲು ತಪಾಸಣೆಗಾಗಿ ಶಾಲೆಗೆ ಬಂದಿದ್ದವರು ಯಾರು?","ವೈದ್ಯರು",["ಶಿಕ್ಷಕರು","ಪೊಲೀಸರು","ರೈತರು"],"Who came to check the teeth?"],
+    ["ಹಲ್ಲುಗಳಿಗೆ ಆಧಾರವಾಗಿರುವ ಮಾಂಸಖಂಡ ಯಾವುದು?","ಒಸಡು",["ನಾಲಿಗೆ","ತುಟಿ","ಕೆನ್ನೆ"],"What holds the teeth?"],
+    ["ಜೇಬು ಎಂದರೆ ಇನ್ನೊಂದು ಪದ?","ಕಿಸೆ",["ಚೀಲ","ಪೆಟ್ಟಿಗೆ","ಡಬ್ಬಿ"],"Another word for pocket"]]},
+{n:5,p:1,em:"🐦‍⬛",t:"ಗದ್ಯ",kn:"ಕಾಗೆಗಳೆಷ್ಟು?",en:"How many crows?",by:"",
+ about:"An Akbar–Birbal story. Akbar asks how many crows live in Delhi. Clever Birbal asks for three days, then answers 95,615 — and if there are more or fewer, some crows have gone visiting relatives! Everyone says ‘ಶಹಬ್ಬಾಸ್!’.",
+ facts:["ಅಕ್ಬರ್ ಬಾದಶಹ ಮಂತ್ರಿಗಳ ಜಾಣ್ಮೆಯನ್ನು ಪರೀಕ್ಷಿಸುತ್ತಿದ್ದನು","ಬೀರಬಲ್ಲ ಮೂರು ದಿನಗಳ ಕಾಲಾವಕಾಶ ಕೇಳಿದ","ಬೀರಬಲ್ಲನ ಉತ್ತರ: ೯೫,೬೧೫ ಕಾಗೆಗಳು"],
+ M:"ತಡವರಿಸು-ಹುಡುಕು, ತಡಕಾಡು;ಸಮಾಧಾನ-ಮನಸ್ಸಿನ ಶಾಂತಿ, ನೆಮ್ಮದಿ;ಒಡ್ಡೋಲಗ-ದೊಡ್ಡ ದರ್ಬಾರು, ಸಭೆ;ಸಂದೇಹ-ಅನುಮಾನ;ತಲೆತಿರುಗಿದಂತಾಗು-ತಬ್ಬಿಬ್ಬಾಗು, ತಲೆಸುತ್ತು ಬರು;ಔದಾರ್ಯ-ಉದಾರತೆ;ನಿಖರ-ಕರಾರುವಾಕ್ಕು, ನಿರ್ದಿಷ್ಟ;ಗಲಾಟೆ-ಗಲಭೆ;ಪರಸ್ಥಳ-ಹೊರನಾಡು, ಪರದೇಶ;ನೆಂಟರು-ಬಂಧುಗಳು, ಸಂಬಂಧಿಕರು;ಗೌರವ-ಮರ್ಯಾದೆ, ಶ್ರೇಷ್ಠತೆ;ಬಾದಶಹ-ಮುಸಲ್ಮಾನ ದೊರೆ, ಸುಲ್ತಾನ;ಗಣತಿ-ಲೆಕ್ಕ ಹಾಕುವುದು;ಉಡುಗೊರೆ-ಕಾಣಿಕೆ, ಬಹುಮಾನ;ಶಹಬ್ಬಾಸ್-ಒಳ್ಳೆಯದು ಎಂಬ ಪ್ರೋತ್ಸಾಹದ ಮಾತು",
+ X:[["ಬೀರಬಲ್ಲ ‘ನನಗೆ ____ ದಿನಗಳ ಕಾಲಾವಕಾಶಬೇಕು’ ಎಂದು ಹೇಳಿದ","ಮೂರು",["ಎರಡು","ಐದು","ಹತ್ತು"],"Fill the blank"],
+    ["ಮಂತ್ರಿಗಳು ಬೀರಬಲ್ಲನ ಜಾಣ್ಮೆಯ ಉತ್ತರಕ್ಕೆ ____ ಎಂದರು","ಶಹಬ್ಬಾಸ್",["ಧನ್ಯವಾದ","ಕ್ಷಮಿಸಿ","ನಮಸ್ಕಾರ"],"Fill the blank"],
+    ["ಬೀರಬಲ್ಲ ಹೇಳಿದ ಕಾಗೆಗಳ ಸಂಖ್ಯೆ ಎಷ್ಟು?","೯೫,೬೧೫ (95,615)",["೫೯,೬೧೫ (59,615)","೯೫,೫೧೬ (95,516)","೧೦,೦೦೦ (10,000)"],"How many crows did Birbal say?"],
+    ["ಯಾವ ನಗರದ ಕಾಗೆಗಳನ್ನು ಎಣಿಸಲು ಹೇಳಲಾಯಿತು?","ದೆಹಲಿ",["ಮೈಸೂರು","ಮುಂಬಯಿ","ಆಗ್ರಾ"],"Which city's crows?"],
+    ["ಕಾಗೆಗಳು ಕಡಿಮೆ ಇದ್ದರೆ ಅವು ಎಲ್ಲಿಗೆ ಹೋಗಿವೆ ಎಂದು ಬೀರಬಲ್ಲ ಹೇಳಿದ?","ನೆಂಟರ ಊರಿಗೆ",["ಕಾಡಿಗೆ","ಸಮುದ್ರಕ್ಕೆ","ಶಾಲೆಗೆ"],"Where did the missing crows go?"]]},
+{n:6,p:1,em:"👶",t:"ಜನಪದ",kn:"ನನ ಕಂದ",en:"My little one (folk tripadi)",by:"ಜನಪದ",
+ about:"A janapada (folk) song in tripadi (three-line) style — a mother lovingly praises her baby: the cradle, the anklets, the parrot and the peacock.",
+ facts:["ಇದು ಜನಪದ ತ್ರಿಪದಿ","ಜನಪದ ಹಾಡುಗಳನ್ನು ಯಾರು ಬರೆದರು ಎಂದು ತಿಳಿದಿಲ್ಲ — ಬಾಯಿಂದ ಬಾಯಿಗೆ ಬಂದವು","ತಾಯಿ ತನ್ನ ಮಗುವನ್ನು ಹೊಗಳುವ ಹಾಡು"],
+ M:"ಕಂದಯ್ಯ-ಮಗು;ಮುದ್ದು-ಚೆಲುವು, ಪ್ರೀತಿ;ಹೊನ್ನು-ಬಂಗಾರ;ತಾವರಿ-ಕಮಲ;ಗಿಣಿ-ಗಿಳಿ;ಬಳಗ-ಬಾಂಧವರು;ನಡಗಿ-ನಡುಗೆ;ಆಯಿ-ಅಜ್ಜಿ;ಕಿರುಗೆಜ್ಜೆ-ಮಗುವಿನ ಕಾಲಿಗೆ ಹಾಕುವ ಗೆಜ್ಜೆ;ತೊಟ್ಲು-ತೊಟ್ಟಿಲು;ಕೂಸಿಗಿ-ಮಗುವಿಗೆ;ದಿಟ್ಟಿ-ದೃಷ್ಟಿ;ಬಾಳಾಗ-ಬಾಲಕನಿಗೆ;ಗರಿ-ರೆಕ್ಕೆ, ಪುಕ್ಕ",
+ X:[["ನ ___ ಲು  (ಸರಿಯಾದ ಅಕ್ಷರ ತುಂಬಿ)","ವಿ",["ಯಾ","ಡ","ರು"],"Make a word: ನ_ಲು → peacock"],
+    ["ಸವಿ ___ ಗಿ  (ಸರಿಯಾದ ಅಕ್ಷರ ತುಂಬಿ)","ಯಾ",["ವಿ","ದ","ಡ"],"Make a word: ಸವಿ_ಗಿ"],
+    ["ಕಿ ___ ಗೆಜ್ಜೆ  (ಸರಿಯಾದ ಅಕ್ಷರ ತುಂಬಿ)","ರು",["ಯಾ","ದ","ವಿ"],"Make a word: ಕಿ_ಗೆಜ್ಜೆ"],
+    ["ಕಂ ___ ವ್ವ  (ಸರಿಯಾದ ಅಕ್ಷರ ತುಂಬಿ)","ದ",["ಡ","ರು","ಯಾ"],"Make a word: ಕಂ_ವ್ವ"],
+    ["ಸ ___ ಗರ  (ಸರಿಯಾದ ಅಕ್ಷರ ತುಂಬಿ)","ಡ",["ದ","ವಿ","ರು"],"Make a word: ಸ_ಗರ"],
+    ["‘ನನ ಕಂದ’ ಯಾವ ಪ್ರಕಾರದ ಪದ್ಯ?","ಜನಪದ ತ್ರಿಪದಿ",["ನಾಟಕ","ಪತ್ರ","ಕತೆ"],"What type of poem?"]]},
+{n:7,p:1,em:"🏺",t:"ಗದ್ಯ",kn:"ಸಹನೆ",en:"Patience",by:"",
+ about:"Kemparaju, a servant, accidentally breaks his mistress Suguna Patil's favourite flower vase (ಹೂದಾನಿ). Instead of scolding, she forgives him patiently and tells him to be careful. Kemparaju learns how good patience and forgiveness are.",
+ facts:["ಕೆಲಸದವನು: ಕೆಂಪರಾಜು","ಯಜಮಾನಿ: ಸುಗುಣ ಪಾಟೀಲ","ಒಡೆದು ಹೋದ ವಸ್ತು: ಹೂದಾನಿ"],
+ M:"ಸಿರಿವಂತ-ಧನಿಕ, ಶ್ರೀಮಂತ;ಸದ್ಗುಣ-ಒಳ್ಳೆಯ ಗುಣ;ಪ್ರಾಮಾಣಿಕ-ಸತ್ಯವಂತ;ಶುಚಿ-ಅಚ್ಚುಕಟ್ಟು, ಓರಣ;ಆಕಸ್ಮಾತ್-ಅನಿರೀಕ್ಷಿತ, ಹಠಾತ್;ಜಾಗ್ರತೆ-ಜೋಪಾನ;ನಿಗಾ-ಗಮನ;ಪ್ರಮಾದ-ದೊಡ್ಡ ತಪ್ಪು;ಕ್ಷಮೆ-ಮನ್ನಿಸುವ ಗುಣ;ಸಹನೆ-ತಾಳ್ಮೆ;ಲೋಕ-ಪ್ರಪಂಚ, ಜಗತ್ತು;ಮನ-ಮನಸ್ಸು",
+ X:[["ಕೆಂಪರಾಜು ಏನನ್ನು ಒಡೆದನು?","ಹೂದಾನಿ",["ಗಡಿಯಾರ","ಕನ್ನಡಿ","ಲೋಟ"],"What did Kemparaju break?"],
+    ["ಕೆಂಪರಾಜುವಿನ ಯಜಮಾನಿ ಯಾರು?","ಸುಗುಣ ಪಾಟೀಲ",["ಪ್ರೇಮಾ ಶಿವಾನಂದ","ಫರ್ಜಾನಾ","ಗೀತಾ"],"Who was the mistress?"],
+    ["ಸುಗುಣ ಪಾಟೀಲರು ಕೆಂಪರಾಜುವನ್ನು ಏನು ಮಾಡಿದರು?","ಮನ್ನಿಸಿದರು",["ಬಯ್ದರು","ಕೆಲಸದಿಂದ ತೆಗೆದರು","ಹೊಡೆದರು"],"What did she do?"],
+    ["‘ಸಹನೆ’ ಪದದ ಅರ್ಥ","ತಾಳ್ಮೆ",["ಕೋಪ","ಭಯ","ಆತುರ"],"Meaning of ಸಹನೆ"]]},
+{n:8,p:1,em:"💍",t:"ಪದ್ಯ",kn:"ಹಣ್ಣು ಕಾಯಿ ಮದುವೆ",en:"The fruit-vegetable wedding",by:"ವೈ.ಎಸ್. ಕೃಷ್ಣಮೂರ್ತಿ",
+ about:"A funny poem about a wedding in the vegetable world — the bitter gourd (ಹಾಗಲಕಾಯಿ) marries the mango (ಮಾವಿನ ಹಣ್ಣು). The banana bunch bows to welcome guests and all the fruits and vegetables join the fun.",
+ facts:["ಮದುವೆ: ಹಾಗಲಕಾಯಿ ಮತ್ತು ಮಾವಿನ ಹಣ್ಣು","ಬಾಳೆಗೊನೆ ಬಾಗಿ ನಮಿಸಿ ಸ್ವಾಗತಿಸಿತು"],
+ M:"ನಮಿಸು-ವಂದಿಸು, ನಮಸ್ಕರಿಸು;ಹೋಳು-ಚೂರು, ಭಾಗ;ವಾಲಗ-ಉದ್ದನೆಯ ಪೀಪಿ;ಕೆಂಪುಮೂತಿ-ಕೋಪದ ಮುಖ;ಹೋಮ-ಯಾಗ;ಹಿಗ್ಗು-ಆನಂದ, ಸಂತಸ;ಬಳುಕು-ಬಾಗು;ವೀಳ್ಯ-ಎಲೆ ಅಡಿಕೆ;ಛತ್ರ-ಮದುವೆ ಮುಂತಾದ ಕಾರ್ಯಕ್ರಮ ನಡೆಯುವ ಸ್ಥಳ",
+ X:[["ಮಾವಿನ ಹಣ್ಣು ಹಾಗಲಕಾಯಿ ____","ಜೋಡಿಯಾಗಿತ್ತು",["ಓಡಿ ಹೋಗಿತ್ತು","ಕೂಡಿ ಆಡಿತ್ತು","ಊಟಮಾಡಿತ್ತು"],"Fill the blank"],
+    ["ಬಾಳೆಗೊನೆ ಬಾಗಿ ನಮಿಸಿ ____ ಅಂತಿತ್ತು","ಸ್ವಾಗತ",["ಹೋಗು","ತಿನ್ನು","ಬಾ ಬಾ"],"Fill the blank"],
+    ["ಹಾಗಲಕಾಯಿ ಯಾರನ್ನು ಮದುವೆಯಾಯಿತು?","ಮಾವಿನ ಹಣ್ಣು",["ಬಾಳೆ ಹಣ್ಣು","ಸೌತೆಕಾಯಿ","ಹುರುಳಿಕಾಯಿ"],"Who did the bitter gourd marry?"],
+    ["‘ವೀಳ್ಯ’ ಎಂದರೆ","ಎಲೆ ಅಡಿಕೆ",["ಹೂವಿನ ಹಾರ","ಸಿಹಿ ತಿಂಡಿ","ಉದ್ದನೆಯ ಪೀಪಿ"],"Meaning of ವೀಳ್ಯ"]]},
+{n:9,p:2,em:"🎲",t:"ಗದ್ಯ",kn:"ಪದಗಳ ಆಟ",en:"The word game",by:"",
+ about:"The teacher splits the class into two teams, ‘ಅ’ and ‘ಬ’. Each team makes sentences on the topic ‘lunch break’ (ಊಟದ ಬಿಡುವಿನ ವೇಳೆ) — at most five words per sentence, in ten minutes. A fun way to grow your word power!",
+ facts:["ತಂಡಗಳು: ‘ಅ’ ಮತ್ತು ‘ಬ’","ಒಂದು ವಾಕ್ಯದಲ್ಲಿ ಹೆಚ್ಚೆಂದರೆ ಐದು ಪದಗಳು","ಸಮಯ: ಹತ್ತು ನಿಮಿಷ","ವಿಷಯ: ಊಟದ ಬಿಡುವಿನ ವೇಳೆ"],
+ M:"ತರಗತಿ-ವರ್ಗ, ದರ್ಜೆ, ಇಯತ್ತೆ;ಪ್ರವೇಶಿಸು-ಒಳಗೆ ಬರು;ಹಾಜರು-ಇರುವಿಕೆ, ಉಪಸ್ಥಿತಿ;ತಂಡ-ಗುಂಪು, ಸಮೂಹ;ವಿಭಜಿಸು-ವಿಭಾಗವಾಗಿಸು, ವಿಂಗಡಿಸು;ಚರ್ಚೆ-ಚಿಂತನೆ, ಸಂವಾದ;ಪುನರಾವರ್ತನೆ-ಮತ್ತೆ ಮತ್ತೆ ಬರು;ಜಯಶಾಲಿ-ವಿಜಯಿ;ಹರಟೆ-ವಿನೋದದ ಮಾತುಕತೆ;ರದ್ದು-ತೆಗೆದುಹಾಕುವಿಕೆ;ಹೆಕ್ಕು-ಆರಿಸು, ಆಯು;ರಚಿಸು-ತಯಾರಿಸು",
+ X:[["ಪದಗಳ ಆಟದಲ್ಲಿ ಒಂದು ವಾಕ್ಯದಲ್ಲಿ ಹೆಚ್ಚೆಂದರೆ ಎಷ್ಟು ಪದಗಳು?","ಐದು",["ಮೂರು","ಹತ್ತು","ಏಳು"],"Max words per sentence?"],
+    ["ಆಟಕ್ಕೆ ಕೊಟ್ಟ ಸಮಯ ಎಷ್ಟು?","ಹತ್ತು ನಿಮಿಷ",["ಐದು ನಿಮಿಷ","ಒಂದು ಗಂಟೆ","ಇಪ್ಪತ್ತು ನಿಮಿಷ"],"How long was the game?"],
+    ["ಆಟದ ವಿಷಯ ಯಾವುದು?","ಊಟದ ಬಿಡುವಿನ ವೇಳೆ",["ಕ್ರೀಡಾ ದಿನ","ಶಾಲಾ ಪ್ರವಾಸ","ಮಳೆಗಾಲ"],"Topic of the game?"],
+    ["ತರಗತಿಯನ್ನು ಎಷ್ಟು ತಂಡಗಳಾಗಿ ವಿಭಜಿಸಲಾಯಿತು?","ಎರಡು",["ಮೂರು","ನಾಲ್ಕು","ಐದು"],"How many teams?"]]},
+{n:10,p:2,em:"🦜",t:"ಗದ್ಯ",kn:"ಡಾ. ಸಲೀಂ ಅಲಿ",en:"Dr. Salim Ali, the Bird Man",by:"",
+ about:"The life of India's great bird expert (ಪಕ್ಷಿ ತಜ್ಞ). Orphaned young, raised by his uncle, he grew curious about a yellow-throated sparrow, studied birds in Burma and Berlin, and with his wife Tehmina travelled India writing about birds.",
+ facts:["ಜನನ: ೧೨-೧೧-೧೮೯೬, ಮುಂಬಯಿ","ಸಾಕಿದವರು: ಸೋದರಮಾವ ಅಮೀರುದ್ದೀನ್ ತಯಬ್ಜಿ","ಕುತೂಹಲ ಹುಟ್ಟಿಸಿದ ಹಕ್ಕಿ: ಹಳದಿ ಕತ್ತಿನ ಕಾಡುಗುಬ್ಬಚ್ಚಿ","ಪತ್ನಿ: ತೆಹ್ಮಿನಾ","ಪಕ್ಷಿವಿಜ್ಞಾನದ ತರಬೇತಿ: ಬರ್ಲಿನ್ ವಿಶ್ವವಿದ್ಯಾಲಯ"],
+ M:"ಕುತೂಹಲ-ಅಚ್ಚರಿ, ವಿಸ್ಮಯ;ಪಕ್ಷಿ ತಜ್ಞ-ಪಕ್ಷಿಗಳ ಬಗ್ಗೆ ತಿಳಿದವನು;ನಿರ್ಧರಿಸು-ತೀರ್ಮಾನಿಸು, ನಿಶ್ಚಯಿಸು;ಖ್ಯಾತ-ಪ್ರಸಿದ್ಧವಾದ, ಹೆಸರುವಾಸಿಯಾದ;ಜೀವನ ನಿರ್ವಹಣೆ-ಬದುಕು ಸಾಗಿಸುವುದು;ಧೃತಿಗೆಡು-ಧೈರ್ಯ ಕಳೆದುಕೊಳ್ಳು, ಎದೆಗುಂದು;ಪ್ರಭೇದ-ವಿಭಾಗ, ಪ್ರಕಾರ;ಪ್ರಶಸ್ತಿ-ಗೌರವ ಸೂಚಕವಾದ ಪದವಿ, ಬಿರುದು;ಕರ್ತವ್ಯ-ಮಾಡಬೇಕಾದ ಕೆಲಸ, ಜವಾಬ್ದಾರಿ",
+ X:[["ಸಲೀಂ ಅಲಿ ಎಲ್ಲಿ ಜನಿಸಿದರು?","ಮುಂಬಯಿ",["ಬೆಂಗಳೂರು","ದೆಹಲಿ","ಮೈಸೂರು"],"Where was he born?"],
+    ["ಸಲೀಂ ಅಲಿ ಜನಿಸಿದ ವರ್ಷ?","೧೮೯೬ (1896)",["೧೯೪೭ (1947)","೧೮೫೭ (1857)","೧೯೫೦ (1950)"],"Year of birth?"],
+    ["ಸಲೀಂ ಅಲಿಯವರನ್ನು ಸಾಕಿದವರು ಯಾರು?","ಸೋದರಮಾವ ಅಮೀರುದ್ದೀನ್ ತಯಬ್ಜಿ",["ಅಜ್ಜ","ಶಾಲೆಯ ಶಿಕ್ಷಕರು","ಅಣ್ಣ"],"Who raised him?"],
+    ["ಸಲೀಂ ಅಲಿಯವರ ಕುತೂಹಲ ಕೆರಳಿಸಿದ ಹಕ್ಕಿ ಯಾವುದು?","ಹಳದಿ ಕತ್ತಿನ ಕಾಡುಗುಬ್ಬಚ್ಚಿ",["ನವಿಲು","ಗಿಳಿ","ಕಾಗೆ"],"Which bird made him curious?"],
+    ["ಸಲೀಂ ಅಲಿಯವರ ಪತ್ನಿಯ ಹೆಸರು?","ತೆಹ್ಮಿನಾ",["ಫರ್ಜಾನಾ","ಸುಗುಣ","ಗೀತಾ"],"His wife's name?"],
+    ["ಪಕ್ಷಿಗಳ ಬಗ್ಗೆ ತಿಳಿದವನನ್ನು ಏನೆನ್ನುತ್ತಾರೆ?","ಪಕ್ಷಿ ತಜ್ಞ",["ವೈದ್ಯ","ಕವಿ","ಸೈನಿಕ"],"A bird expert is called…"]]},
+{n:11,p:2,em:"🪁",t:"ಪದ್ಯ",kn:"ಪುಟ್ಟನ ಗಾಳಿಪಟ",en:"Putta's kite",by:"ಡಾ. ವರದಾ ಶ್ರೀನಿವಾಸ",
+ about:"Proud Putta flies his kite and won't share — until it gets stuck in a tree and he cries. His friends free it for him, his pride melts, and now the kite belongs to everyone.",
+ facts:["ಕವಯಿತ್ರಿ: ಡಾ. ವರದಾ ಶ್ರೀನಿವಾಸ","ಜನನ: ೨೮-೦೭-೧೯೫೦, ಕಾಸರಗೋಡು","ಪದ್ಯವನ್ನು ‘ಬಾರೋ ಬಾರೋ ಚಂದ್ರಾಮ’ ಕೃತಿಯಿಂದ ಆರಿಸಲಾಗಿದೆ"],
+ M:"ಸಿಲುಕು-ಸಿಕ್ಕಿಕೊಳ್ಳು, ತೊಡರಿಕೊಳ್ಳು;ಪೆಚ್ಚು-ಮಂಕು, ಕಳೆಗುಂದು;ಕರಗು-ಮರುಕಗೊಳ್ಳು, ಮೃದುವಾಗು;ಜಂಭ-ಗರ್ವ, ಒಣ ಆಡಂಬರ;ಬಳಗ-ಸಮೂಹ;ಗಗನ-ಆಕಾಶ",
+ X:[["ಪುಟ್ಟನ ಗಾಳಿಪಟ ಎಲ್ಲಿ ಸಿಲುಕಿತು?","ಮರಕ್ಕೆ",["ಮನೆಯ ಮೇಲೆ","ನೀರಿನಲ್ಲಿ","ತಂತಿಗೆ"],"Where did the kite get stuck?"],
+    ["ಸಿಲುಕಿದ ಪಟವನ್ನು ಬಿಡಿಸಿದವರು ಯಾರು?","ಗೆಳೆಯರು",["ಅಪ್ಪ","ಶಿಕ್ಷಕರು","ಅಜ್ಜ"],"Who freed the kite?"],
+    ["ಕೊನೆಗೆ ಪಟ ಯಾರದಾಯಿತು?","ಎಲ್ಲರದು",["ಪುಟ್ಟನದು ಮಾತ್ರ","ಮರದ್ದು","ಯಾರದೂ ಅಲ್ಲ"],"Whose kite did it become?"],
+    ["‘ಗಗನ’ ಪದದ ಅರ್ಥ","ಆಕಾಶ",["ಭೂಮಿ","ಸಮುದ್ರ","ಬೆಟ್ಟ"],"Meaning of ಗಗನ"]]},
+{n:12,p:2,em:"✉️",t:"ಪತ್ರ",kn:"ರಜಾ ಪತ್ರ",en:"Leave letter",by:"",
+ about:"How to write a leave letter (ರಜಾ ಅರ್ಜಿ) to your class teacher — with the right parts in the right order. The sample is from Farzana of 4th class, asking for one day's leave for her uncle's wedding.",
+ facts:["ಸೂಕ್ತ ಕಾರಣ ನೀಡಿ ಬರೆಯುವ ಪತ್ರವೇ ರಜಾ ಅರ್ಜಿ","ಪೋಷಕರ ಸಹಿ ಇದ್ದರೆ ಪತ್ರಕ್ಕೆ ಇನ್ನಷ್ಟು ಗೌರವ ಬರುತ್ತದೆ","ಮಾದರಿ ಪತ್ರ ಬರೆದವಳು: ಫರ್ಜಾನಾ, ನಾಲ್ಕನೆಯ ತರಗತಿ"],
+ M:"ಪತ್ರ-ಓಲೆ, ಬರೆದು ಕಳುಹಿಸುವ ಕಾಗದ;ಕ್ರಮ-ರೀತಿ;ಬಂಧು-ನೆಂಟ, ಸಂಬಂಧಿಕ;ಕಾಲಕ್ರಮೇಣ-ದಿನಕಳೆದಂತೆ, ಹಂತಹಂತವಾಗಿ;ಕಂಪ್ಯೂಟರ್-ಗಣಕಯಂತ್ರ;ಮೊಬೈಲ್-ಚರವಾಣಿ;ಯಂತ್ರಮಯ-ಯಂತ್ರದಿಂದ ತುಂಬಿಕೊಂಡ;ಗೈರುಹಾಜರಿ-ಹಾಜರಿಲ್ಲದಿರುವುದು;ಲಕ್ಷಣ-ಗುರುತು, ಚಿಹ್ನೆ;ಸೂಕ್ತ-ಸರಿ;ಸಹಿ-ರುಜು, ದಸ್ಕತ್ತು;ಮನ್ನಿಸು-ಗೌರವಿಸು;ವಿನಂತಿ-ಬೇಡಿಕೆ, ಕೋರಿಕೆ;ಮಾದರಿ-ನಮೂನೆ, ರೀತಿ",
+ X:[["ಸೂಕ್ತ ____ ನೀಡಿ ಬರೆಯುವ ಪತ್ರವೇ ರಜಾ ಅರ್ಜಿ","ಕಾರಣ",["ಹಣ","ಉಡುಗೊರೆ","ಚಿತ್ರ"],"Fill the blank"],
+    ["ಪೋಷಕರ ಸಹಿ ಇದ್ದರೆ ಪತ್ರಕ್ಕೆ ಇನ್ನಷ್ಟು ____ ಬರುತ್ತದೆ","ಗೌರವ",["ಕೋಪ","ಭಯ","ಜಗಳ"],"Fill the blank"],
+    ["ರಜಾ ಪತ್ರವನ್ನು ಯಾರಿಗೆ ಬರೆಯಬೇಕು?","ತರಗತಿ ಶಿಕ್ಷಕರಿಗೆ",["ಗೆಳೆಯನಿಗೆ","ಅಂಗಡಿಯವನಿಗೆ","ವೈದ್ಯರಿಗೆ"],"To whom do you write a leave letter?"],
+    ["ಪತ್ರದಲ್ಲಿ ‘ಇವರಿಂದ’ ನಂತರ ಏನು ಬರುತ್ತದೆ?","ಇವರಿಗೆ",["ವಿಷಯ","ಮಾನ್ಯರೇ","ಸಹಿ"],"What comes after ‘ಇವರಿಂದ’?"],
+    ["ಪತ್ರದ ಕೊನೆಯಲ್ಲಿ ವಿದ್ಯಾರ್ಥಿ ಏನೆಂದು ಬರೆಯುತ್ತಾನೆ?","ಇಂತಿ ತಮ್ಮ ವಿಧೇಯ ವಿದ್ಯಾರ್ಥಿ",["ಮಾನ್ಯರೇ","ಇವರಿಗೆ","ವಿಷಯ"],"How does a leave letter end?"],
+    ["ಫರ್ಜಾನಾ ಏಕೆ ರಜೆ ಕೇಳಿದಳು?","ಚಿಕ್ಕಪ್ಪನ ಮದುವೆ",["ಜ್ವರ","ಪ್ರವಾಸ","ಹಬ್ಬ"],"Why did Farzana ask for leave?"],
+    ["‘ಸಹಿ’ ಪದದ ಅರ್ಥ","ರುಜು",["ಪತ್ರ","ವಿಷಯ","ದಿನಾಂಕ"],"Meaning of ಸಹಿ"]],
+ ORDER:["ದಿನಾಂಕ, ಸ್ಥಳ","ಇವರಿಂದ (ನಿನ್ನ ಹೆಸರು, ತರಗತಿ)","ಇವರಿಗೆ (ತರಗತಿ ಶಿಕ್ಷಕರು)","ಮಾನ್ಯರೇ,","ವಿಷಯ: …","ಪತ್ರದ ಒಡಲು (ಕಾರಣ ಮತ್ತು ವಿನಂತಿ)","ಇಂತಿ ತಮ್ಮ ವಿಧೇಯ ವಿದ್ಯಾರ್ಥಿ","ಸಹಿ ಮತ್ತು ಪೋಷಕರ ಸಹಿ"]},
+{n:13,p:2,em:"🌙",t:"ಪದ್ಯ",kn:"ಬಿದಿಗೆ ಚಂದ್ರ ಬಂದ ನೋಡು",en:"Look, the crescent moon has come",by:"ದ.ರಾ. ಬೇಂದ್ರೆ",
+ about:"A poem by the great poet Bendre about the moon growing night by night — from the thin crescent of ಬಿದಿಗೆ to the full moon of ಹುಣ್ಣಿಮೆ.",
+ facts:["ಕವಿ: ವರಕವಿ ದತ್ತಾತ್ರೇಯ ರಾಮಚಂದ್ರ ಬೇಂದ್ರೆ","ಜನನ: ೩೧-೦೧-೧೮೯೬, ಧಾರವಾಡ","ಕಾವ್ಯನಾಮ: ಅಂಬಿಕಾತನಯದತ್ತ","‘ನಾಕುತಂತಿ’ ಕವನ ಸಂಕಲನಕ್ಕೆ ಜ್ಞಾನಪೀಠ ಪ್ರಶಸ್ತಿ","ಪದ್ಯವನ್ನು ‘ಜೀವಲಹರಿ’ ಸಂಕಲನದಿಂದ ಆಯ್ದುಕೊಳ್ಳಲಾಗಿದೆ"],
+ M:"ಜೋಡು-ಜೊತೆ, ಎರಡು;ಇಹುದೋ-ಇರುವುದೋ;ಮೃಗ-ಜಿಂಕೆ, ಚಿಗರೆ;ಉಂಡಿ-ಉಂಡೆ, ಸಿಹಿ ತಿಂಡಿ;ಎತ್ತು-ಯಾವ ಕಡೆಗೂ;ಠಾವು-ತಾಣ, ಸ್ಥಳ;ನಿಬಿಡ-ದಟ್ಟವಾದ, ಒತ್ತೊತ್ತಾದ;ಸಾಂದ್ರ-ದಟ್ಟವಾದ, ಕಿಕ್ಕಿರಿದ;ಬಿದಿಗೆ-ಅಮಾವಾಸ್ಯೆಯ ನಂತರದ ಎರಡನೆಯ ದಿನ;ಚವತಿ-ಅಮಾವಾಸ್ಯೆಯ ನಂತರದ ನಾಲ್ಕನೆಯ ದಿನ;ಅಷ್ಟಮಿ-ಅಮಾವಾಸ್ಯೆಯ ನಂತರದ ಎಂಟನೆಯ ದಿನ;ಹುಣ್ಣಿಮೆ-ಪೂರ್ಣಚಂದ್ರ ಕಾಣುವ ದಿನ",
+ X:[["ಬೇಂದ್ರೆಯವರ ಕಾವ್ಯನಾಮ ಯಾವುದು?","ಅಂಬಿಕಾತನಯದತ್ತ",["ಕುವೆಂಪು","ಜಿ.ಎಸ್.ಎಸ್.","ಪಂಪ"],"Bendre's pen name?"],
+    ["ಬೇಂದ್ರೆಯವರು ಎಲ್ಲಿ ಜನಿಸಿದರು?","ಧಾರವಾಡ",["ಮೈಸೂರು","ಮಂಡ್ಯ","ಕಾಸರಗೋಡು"],"Where was Bendre born?"],
+    ["ಬೇಂದ್ರೆಯವರಿಗೆ ಜ್ಞಾನಪೀಠ ತಂದ ಕೃತಿ?","ನಾಕುತಂತಿ",["ಜೀವಲಹರಿ","ಗರಿ","ಸಖೀಗೀತ"],"Which book won the Jnanpith?"],
+    ["ಆಕಾಸ — ಸರಿಯಾದ ರೂಪ","ಆಕಾಶ",["ಆಕಾಷ","ಅಕಾಶ","ಆಖಾಶ"],"Correct spelling"],
+    ["ಅಸ್ಟಮಿ — ಸರಿಯಾದ ರೂಪ","ಅಷ್ಟಮಿ",["ಅಶ್ಟಮಿ","ಅಸ್ಠಮಿ","ಅಷ್ಠಮಿ"],"Correct spelling"],
+    ["ಉಣ್ಣಿವೆ — ಸರಿಯಾದ ರೂಪ","ಹುಣ್ಣಿಮೆ",["ಹುಣ್ಣಿವೆ","ಉಣ್ಣಿಮೆ","ಹುನ್ನಿಮೆ"],"Correct spelling"],
+    ["ಆಸ್ರಯ — ಸರಿಯಾದ ರೂಪ","ಆಶ್ರಯ",["ಆಷ್ರಯ","ಅಶ್ರಯ","ಆಸ್ರಾಯ"],"Correct spelling"],
+    ["ಸಾರ್ತಕ — ಸರಿಯಾದ ರೂಪ","ಸಾರ್ಥಕ",["ಸಾರ್ಥಖ","ಸರ್ಥಕ","ಸಾರ್ದಕ"],"Correct spelling"],
+    ["ಕೊಟ್ಟನು + ಇಲ್ಲಿ =","ಕೊಟ್ಟನಿಲ್ಲಿ",["ಕೊಟ್ಟನುಇಲ್ಲಿ","ಕೊಟ್ಟಿಲ್ಲಿ","ಕೊಟ್ಟನೆಲ್ಲಿ"],"Join the words"],
+    ["ಮೇಲೆ + ಒಂದು =","ಮೇಲೊಂದು",["ಮೇಲೆಒಂದು","ಮೇಲಂದು","ಮೇಲುಂದು"],"Join the words"],
+    ["ಬರೆದನು + ಅಲ್ಲಿ =","ಬರೆದನಲ್ಲಿ",["ಬರೆದನುಅಲ್ಲಿ","ಬರೆದಲ್ಲಿ","ಬರೆದನೆಲ್ಲಿ"],"Join the words"],
+    ["ಹೇಳಲು + ಒಲ್ಲರು =","ಹೇಳಲೊಲ್ಲರು",["ಹೇಳಲುಒಲ್ಲರು","ಹೇಳೊಲ್ಲರು","ಹೇಳಲಲ್ಲರು"],"Join the words"]]},
+{n:14,p:2,em:"🏰",t:"ಗದ್ಯ",kn:"ನೋಡ ಬನ್ನಿ ಶ್ರೀರಂಗಪಟ್ಟಣ",en:"Come, see Srirangapatna",by:"",
+ about:"A school trip to historic Srirangapatna in Mandya district — the fort, Tipu Sultan's Jamia Masjid, the gunpowder store (ಮದ್ದಿನ ಮನೆ), dungeons, the spot where Tipu died in the 4th Mysore war, the Adi Ranganathaswamy temple, Gumbaz and the river Sangama.",
+ facts:["ಶ್ರೀರಂಗಪಟ್ಟಣ ಇರುವುದು ಮಂಡ್ಯ ಜಿಲ್ಲೆಯಲ್ಲಿ","ಜಾಮಿಯಾ ಮಸೀದಿ ಕಟ್ಟಿಸಿದವನು ಟಿಪ್ಪು ಸುಲ್ತಾನ್","ಟಿಪ್ಪು ನಾಲ್ಕನೇ ಮೈಸೂರು ಯುದ್ಧದಲ್ಲಿ ಮಡಿದನು","ಪ್ರಸಿದ್ಧ ದೇವಾಲಯ: ಆದಿ ರಂಗನಾಥಸ್ವಾಮಿ"],
+ M:"ಗಮನಿಸು-ಗಮನಕ್ಕೆ ತಂದುಕೊ, ಲಕ್ಷ್ಯಕೊಡು;ತಾಣ-ನೆಲೆ, ಬೀಡು, ಸ್ಥಳ;ಹೆಬ್ಬಾಗಿಲು-ಮುಖ್ಯದ್ವಾರ, ಮಹಾದ್ವಾರ;ರಕ್ಷಿಸು-ಕಾಪಾಡು, ಕಾಯಿ, ಪಾಲಿಸು;ಸುರಕ್ಷಿತ-ಜೋಪಾನ, ಒಳ್ಳೆಯ ರಕ್ಷಣೆ;ಸಂಗ್ರಹಿಸು-ಒಟ್ಟುಗೂಡಿಸು, ಶೇಖರಿಸು;ನಿರ್ವಹಣೆ-ಮೇಲ್ವಿಚಾರಣೆ",
+ X:[["ಶ್ರೀರಂಗಪಟ್ಟಣ ಯಾವ ಜಿಲ್ಲೆಯಲ್ಲಿದೆ?","ಮಂಡ್ಯ",["ಮೈಸೂರು","ಹಾಸನ","ಧಾರವಾಡ"],"Which district?"],
+    ["ಜಾಮಿಯಾ ಮಸೀದಿಯನ್ನು ಕಟ್ಟಿಸಿದವರು ಯಾರು?","ಟಿಪ್ಪು ಸುಲ್ತಾನ್",["ಅಕ್ಬರ್","ಹೈದರ್ ಅಲಿ","ಕೃಷ್ಣದೇವರಾಯ"],"Who built the Jamia Masjid?"],
+    ["ಟಿಪ್ಪು ಸುಲ್ತಾನ್ ಯಾವ ಯುದ್ಧದಲ್ಲಿ ಮಡಿದನು?","ನಾಲ್ಕನೇ ಮೈಸೂರು ಯುದ್ಧ",["ಮೊದಲನೇ ಮೈಸೂರು ಯುದ್ಧ","ಪಾಣಿಪತ್ ಯುದ್ಧ","ಎರಡನೇ ಮೈಸೂರು ಯುದ್ಧ"],"In which war did Tipu die?"],
+    ["ಶ್ರೀರಂಗಪಟ್ಟಣದ ಪ್ರಸಿದ್ಧ ದೇವಾಲಯ?","ಆದಿ ರಂಗನಾಥಸ್ವಾಮಿ",["ಚಾಮುಂಡೇಶ್ವರಿ","ವಿರೂಪಾಕ್ಷ","ಮಂಜುನಾಥ"],"Famous temple there?"],
+    ["‘ಹೆಬ್ಬಾಗಿಲು’ ಎಂದರೆ","ಮುಖ್ಯದ್ವಾರ",["ಕಿಟಕಿ","ಹಿತ್ತಲು","ಮಾಳಿಗೆ"],"Meaning of ಹೆಬ್ಬಾಗಿಲು"]]},
+{n:15,p:2,em:"🏫",t:"ಪದ್ಯ",kn:"ನಾವು ಮತ್ತು ನಮ್ಮ ಶಾಲೆ",en:"We and our school",by:"ಡಾ. ಎಚ್.ಎಸ್. ವೆಂಕಟೇಶಮೂರ್ತಿ",
+ about:"A cheerful poem about school life — books, writing, the library, the rainbow, teachers and friends — and why our school is a happy place.",
+ facts:["ಕವಿ: ಡಾ. ಎಚ್.ಎಸ್. ವೆಂಕಟೇಶಮೂರ್ತಿ","ಜನನ: ದಾವಣಗೆರೆ ಜಿಲ್ಲೆಯ ಚನ್ನಗಿರಿ ತಾಲ್ಲೂಕು","ಈ ಪದ್ಯವನ್ನು ಅವರು ಈ ಪಠ್ಯಪುಸ್ತಕಕ್ಕಾಗಿಯೇ ರಚಿಸಿಕೊಟ್ಟರು"],
+ M:"ಬೇಬಿ-ಮಗು;ಬರಹ-ಬರವಣಿಗೆ;ಕಾಮನಬಿಲ್ಲು-ಮಳೆಬಿಲ್ಲು;ಗ್ರಂಥಾಲಯ-ಪುಸ್ತಕಾಲಯ;ಅಚ್ಚು-ಎರಕ, ಪಡಿಯಚ್ಚು;ಜೋಡಣೆ-ಒಂದುಗೂಡಿಸುವಿಕೆ;ಟೀಚರ್-ಗುರುಗಳು;ಚೀಲ-ವಸ್ತುಗಳನ್ನು ತುಂಬುವ ಸಾಧನ, ಸಂಚಿ",
+ X:[["ನಮ್ಮೂರು — ಬಿಡಿಸಿ ಬರೆಯಿರಿ","ನಮ್ಮ + ಊರು",["ನಮ್ + ಊರು","ನಮ್ಮು + ಊರು","ನಮ್ಮೂ + ರು"],"Split the word"],
+    ["ಮಳೆಗಾಲ — ಬಿಡಿಸಿ ಬರೆಯಿರಿ","ಮಳೆ + ಕಾಲ",["ಮಳೆ + ಗಾಲ","ಮಳ + ಕಾಲ","ಮಳೆಗ + ಆಲ"],"Split the word"],
+    ["ಇರಬೇಕಮ್ಮ — ಬಿಡಿಸಿ ಬರೆಯಿರಿ","ಇರಬೇಕು + ಅಮ್ಮ",["ಇರ + ಬೇಕಮ್ಮ","ಇರಬೇಕ + ಮ್ಮ","ಇರಬೇ + ಕಮ್ಮ"],"Split the word"],
+    ["ಗ್ರಂಥಾಲಯ — ಬಿಡಿಸಿ ಬರೆಯಿರಿ","ಗ್ರಂಥ + ಆಲಯ",["ಗ್ರಂಥಾ + ಲಯ","ಗ್ರಂ + ಥಾಲಯ","ಗ್ರಂಥ + ಲಯ"],"Split the word"],
+    ["‘ಹಸು’ ಎಂದರೆ ಆಕಳು. ‘ಅಸು’ ಎಂದರೆ?","ಪ್ರಾಣ",["ಹಾಲು","ಕರು","ಹುಲ್ಲು"],"ಅರ್ಥವ್ಯತ್ಯಾಸ"],
+    ["‘ಹರಳು’ ಎಂದರೆ ಕಲ್ಲುಚೂರು. ‘ಅರಳು’ ಎಂದರೆ?","ವಿಕಾಸಗೊಳ್ಳು, ಬಿರಿಯು",["ಮುದುಡು","ಒಡೆ","ಬೀಳು"],"ಅರ್ಥವ್ಯತ್ಯಾಸ"],
+    ["‘ಕಾಮನಬಿಲ್ಲು’ ಪದದ ಅರ್ಥ","ಮಳೆಬಿಲ್ಲು",["ಬಿಲ್ಲು ಬಾಣ","ಗಾಳಿಪಟ","ಮೋಡ"],"Meaning of ಕಾಮನಬಿಲ್ಲು"]]},
+{n:16,p:2,em:"🌺",t:"ಗದ್ಯ",kn:"ನಾವು ಸಮಾನರು",en:"We are all equal",by:"",
+ about:"In a garden the plants boast: mango is the ‘king’, jackfruit is huge, coconut is the kalpavriksha, the banyan gives shade and oxygen, the banana gives fruit all twelve months. Finally the hibiscus (ದಾಸವಾಳ) reminds them that every plant is useful — we are all equal.",
+ facts:["ತೆಂಗಿನ ಮರವನ್ನು ‘ಕಲ್ಪವೃಕ್ಷ’ ಎನ್ನುತ್ತಾರೆ","ಆಲದ ಮರ ನೆರಳು ಮತ್ತು ಆಮ್ಲಜನಕ ಕೊಡುತ್ತದೆ","ಬಾಳೆ ಹನ್ನೆರಡು ತಿಂಗಳೂ ಹಣ್ಣು ಕೊಡುತ್ತದೆ","‘ಎಲ್ಲರೂ ಸಮಾನರು’ ಎಂದು ಹೇಳಿದ್ದು ದಾಸವಾಳ"],
+ M:"ಉದ್ಯಾನವನ-ಕೈತೋಟ, ಉಪವನ;ಆಕರ್ಷಣೆ-ಸೆಳೆಯುವಂತಹುದು;ಬೀಗು-ಉಬ್ಬು, ಉತ್ಸಾಹಗೊಳ್ಳು;ಕೊಬ್ಬರಿ-ಒಣಗಿದ ಕಾಯಿ, ಗೋಟುಕಾಯಿ;ಜಂಬ-ಗರ್ವ, ಹೆಮ್ಮೆ;ರೆಂಬೆಕೊಂಬೆ-ಮರದ ಶಾಖೆಗಳು, ಟಿಸಿಲುಗಳು;ಉತ್ಪಾದಿಸು-ತಯಾರಿಸು, ಸಿದ್ಧಗೊಳಿಸು;ಬಡಾಯಿಕೊಚ್ಚು-ಜಂಬಪಡು, ಜಂಬದ ಮಾತನ್ನಾಡು;ಶ್ರೇಷ್ಠ-ಉತ್ತಮವಾದುದು, ಮುಖ್ಯವಾದುದು;ಸಾಮರ್ಥ್ಯ-ದಕ್ಷತೆ, ಯೋಗ್ಯತೆ;ಉಪಯೋಗ-ಪ್ರಯೋಜನ, ಬಳಕೆ;ಸಮ್ಮತಿ-ಒಪ್ಪಿಗೆ;ಕೃತಜ್ಞ-ಮಾಡಿದ ಉಪಕಾರವನ್ನು ನೆನೆಯುವವನು;ಮೇಣ-ಅಂಟು, ರಾಳ;ಕಲ್ಪವೃಕ್ಷ-ಕೇಳಿದ್ದನ್ನು ಕೊಡುವ ಮರ, ತೆಂಗಿನ ಮರ",
+ X:[["‘ಕಲ್ಪವೃಕ್ಷ’ ಎಂದು ಯಾವ ಮರವನ್ನು ಕರೆಯುತ್ತಾರೆ?","ತೆಂಗಿನ ಮರ",["ಮಾವಿನ ಮರ","ಆಲದ ಮರ","ಹಲಸಿನ ಮರ"],"Which tree is the kalpavriksha?"],
+    ["‘ನಾವೆಲ್ಲರೂ ಸಮಾನರು’ ಎಂದು ಹೇಳಿದ ಗಿಡ ಯಾವುದು?","ದಾಸವಾಳ",["ಬಾಳೆ","ತೆಂಗು","ಮಾವು"],"Who said we are all equal?"],
+    ["ವರ್ಷದ ಹನ್ನೆರಡು ತಿಂಗಳೂ ಹಣ್ಣು ಕೊಡುವ ಗಿಡ?","ಬಾಳೆ",["ಮಾವು","ಹಲಸು","ದಾಸವಾಳ"],"Fruit all 12 months?"],
+    ["ನೆರಳು ಮತ್ತು ಆಮ್ಲಜನಕ ಕೊಡುತ್ತೇನೆ ಎಂದು ಹೇಳಿದ ಮರ?","ಆಲದ ಮರ",["ತೆಂಗಿನ ಮರ","ಬಾಳೆ ಗಿಡ","ಮಾವಿನ ಮರ"],"Shade and oxygen?"],
+    ["‘ಕೃತಜ್ಞ’ ಎಂದರೆ","ಮಾಡಿದ ಉಪಕಾರವನ್ನು ನೆನೆಯುವವನು",["ಜಂಬ ಪಡುವವನು","ಕೋಪ ಮಾಡುವವನು","ಸುಳ್ಳು ಹೇಳುವವನು"],"Meaning of ಕೃತಜ್ಞ"]]}
+];
+BOOK.forEach(L=>{
+  L.words=L.M.split(";").map((s,i)=>{const k=s.indexOf("-");return{w:s.slice(0,k).trim(),m:s.slice(k+1).trim(),id:`B:${L.n}:m${i}`};});
+  L.ex=(L.X||[]).map((x,i)=>({q:x[0],a:x[1],d:x[2],h:x[3]||"",id:`B:${L.n}:x${i}`}));
+  (L.GADE||[]).forEach((g,i)=>L.ex.push({q:`ಗಾದೆ ಪೂರ್ಣಗೊಳಿಸಿ: ${g[0]} …`,a:g[1],d:L.GADE.filter(o=>o!==g).map(o=>o[1]),h:"Complete the proverb · "+g[2],id:`B:${L.n}:g${i}`}));
+});
+const AUTHORS=BOOK.filter(L=>L.by&&L.by!=="ಜನಪದ");
+/* simple Kannada → English letters, so he can read new words */
+const TL_C={"ಕ":"k","ಖ":"kh","ಗ":"g","ಘ":"gh","ಙ":"ng","ಚ":"ch","ಛ":"chh","ಜ":"j","ಝ":"jh","ಞ":"ny","ಟ":"t","ಠ":"th","ಡ":"d","ಢ":"dh","ಣ":"n","ತ":"t","ಥ":"th","ದ":"d","ಧ":"dh","ನ":"n","ಪ":"p","ಫ":"ph","ಬ":"b","ಭ":"bh","ಮ":"m","ಯ":"y","ರ":"r","ಱ":"r","ಲ":"l","ವ":"v","ಶ":"sh","ಷ":"sh","ಸ":"s","ಹ":"h","ಳ":"l","ೞ":"l"};
+const TL_V={"ಅ":"a","ಆ":"aa","ಇ":"i","ಈ":"ee","ಉ":"u","ಊ":"oo","ಋ":"ru","ಎ":"e","ಏ":"e","ಐ":"ai","ಒ":"o","ಓ":"o","ಔ":"au"};
+const TL_M={"ಾ":"aa","ಿ":"i","ೀ":"ee","ು":"u","ೂ":"oo","ೃ":"ru","ೆ":"e","ೇ":"e","ೈ":"ai","ೊ":"o","ೋ":"o","ೌ":"au"};
+function tl(s){let o="";const a=[...s];for(let i=0;i<a.length;i++){const c=a[i];
+  if(TL_C[c]){o+=TL_C[c];const n=a[i+1];if(n==="್"){i++;}else if(TL_M[n]){o+=TL_M[n];i++;}else o+="a";}
+  else if(TL_V[c])o+=TL_V[c];else if(c==="ಂ"){const n=a[i+1];o+=(!n||!TL_C[n]||"ಪಫಬಭಮ".includes(n))?"m":"n";}else if(c==="ಃ")o+="h";
+  else if(c>="೦"&&c<="೯")o+=String.fromCharCode(c.charCodeAt(0)-0x0CE6+48);
+  else if(c==="‍"||c==="‌")continue;else o+=c;}
+  return o;}
+const short=m=>m.split(",").slice(0,2).join(",");
+const bkL=n=>BOOK.find(L=>L.n===+n);
+const allBW=()=>BOOK.flatMap(L=>L.words);
+function bkPool(L,key){return L?L[key]:BOOK.flatMap(x=>x[key]);}
+Object.assign(Q,{
+ bkMean(L){const pool=bkPool(L,"words"),src=pool.length>=4?pool:allBW();const W=pickW(pool);const os=fill(W,src,4,x=>short(x.m));
+   return{id:W.id,prompt:"ಅರ್ಥ ತಿಳಿಯಿರಿ · What does this word mean?",big:W.w,bigSmall:W.w.length>5,sub:tl(W.w),say:[W.w,tl(W.w)],options:os.map(x=>opt(short(x.m),`<span class="kn">${short(x.m)}</span>`)),ans:short(W.m),exp:`<b>${W.w}</b> = ${W.m}`};},
+ bkWord(L){const pool=bkPool(L,"words"),src=pool.length>=4?pool:allBW();const W=pickW(pool);const os=fill(W,src,4,x=>x.w);
+   return{id:W.id,prompt:`Which word means “<b style="color:var(--gold)">${short(W.m)}</b>”?`,options:os.map(x=>knOpt(x.w,tl(x.w))),ans:W.w,exp:`<b>${W.w}</b> = ${W.m}`,sayAfter:[W.w,tl(W.w)]};},
+ bkEx(L){const pool=bkPool(L,"ex");if(!pool.length)return Q.bkMean(L);const X=pickW(pool);const os=shuffle([X.a,...X.d.slice(0,3)]);
+   return{id:X.id,prompt:`<span style="font-size:15px;color:var(--mute)">${X.h}</span><br>${X.q.replace("____",'<b style="color:var(--gold)">____</b>')}`,options:os.map(x=>opt(x,`<span class="kn">${x}</span>`)),ans:X.a,exp:`${X.q.replace("____",`<b>${X.a}</b>`)}${X.q.includes("____")?"":" → <b>"+X.a+"</b>"}`,sayAfter:[X.a,tl(X.a)]};},
+ bkAuthor(L){let A=L&&L.by&&L.by!=="ಜನಪದ"?L:pick(AUTHORS);const os=fill(A,AUTHORS,4,x=>x.by);
+   return{id:"B:"+A.n+":by",prompt:`‘${A.kn}’ — ಬರೆದವರು ಯಾರು?<br><span style="font-size:15px;color:var(--mute)">Who wrote this lesson?</span>`,options:os.map(x=>opt(x.by,`<span class="kn">${x.by}</span>`)),ans:A.by,exp:`‘${A.kn}’ — <b>${A.by}</b>`};}
+});
+function bookQ(L){const g=["bkMean","bkMean","bkWord","bkEx","bkEx","bkEx"];if(!L||(L.by&&L.by!=="ಜನಪದ"))g.push("bkAuthor");return Q[pick(g)](L);}
+TOPICS.book={n:"📖 Textbook",d:"Kali Kannada 4 — all lessons",g:["bkMean","bkWord","bkEx","bkEx","bkAuthor"]};
+
+function makeQ(topic){
+  if(topic&&topic.startsWith("cat-")){const pool=WORDS.filter(w=>w.cat===topic.slice(4));return Q[pick(["wordMeaning","meaningWord"])](pool);}
+  if(topic&&topic.startsWith("bk-"))return bookQ(bkL(topic.slice(3)));
+  return Q[pick(TOPICS[topic].g)]();
+}
+function drawQ(el,q,onAnswer,opts){
+  opts=opts||{};
+  el.innerHTML=`<div class="qbox"><div class="qprompt kn">${q.prompt}</div>${q.big?`<div class="qbig kn ${q.bigSmall?"small":""}">${q.big}</div>`:""}${q.sub?`<div class="note">${(opts.hideTr?"":q.sub)}</div>`:""}${q.say?`<button class="qsay">🔊 Hear</button>`:""}<div class="opts">${q.options.map((o,i)=>`<button class="opt kn ${o.cls}" data-i="${i}">${o.html}</button>`).join("")}</div><div class="explain kn"></div></div>`;
+  if(q.say){el.querySelector(".qsay").onclick=()=>say(q.say[0],q.say[1]);if(!opts.noAuto)setTimeout(()=>say(q.say[0],q.say[1]),250);}
+  let done=false;
+  el.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    if(done)return;done=true;const o=q.options[+b.dataset.i];const ok=o.val===q.ans;
+    if(!opts.silent){b.classList.add(ok?"right":"wrong");if(!ok)el.querySelectorAll(".opt").forEach(x=>{if(q.options[+x.dataset.i].val===q.ans)x.classList.add("right");});
+      el.querySelector(".explain").innerHTML=(ok?"✅ ":"❌ ")+q.exp;if(q.sayAfter)say(q.sayAfter[0],q.sayAfter[1]);}
+    else b.classList.add("right");
+    record(q.id,ok);
+    if(ok){S.combo++;if(S.combo>=3)badge("hat");if(S.combo>=10)badge("ten");}else S.combo=0;save();
+    onAnswer(ok,o);
+  });
+}
+
+/* ================= SHOOTOUT ================= */
+let sh={};
+function initShoot(topic){
+  $("shootEnd").classList.add("hidden");
+  if(!topic){$("shootPick").classList.remove("hidden");$("shootPlay").classList.add("hidden");
+    $("shootTopics").innerHTML=Object.entries(TOPICS).map(([k,t])=>`<button class="mcard" data-t="${k}"><b>${t.n}</b><small>${t.d}</small></button>`).join("");
+    $("shootTopics").querySelectorAll(".mcard").forEach(b=>b.onclick=()=>initShoot(b.dataset.t));return;}
+  $("shootPick").classList.add("hidden");$("shootPlay").classList.remove("hidden");
+  sh={topic,n:0,goals:0,res:[]};$("title").textContent=WEAK?"🎯 Weak Spot Drill":topic.startsWith("bk-")?"⚽ ಪಾಠ "+topic.slice(3)+" Shootout":TITLES.shoot;nextShot();
+}
+function scoreDots(){$("shootScore").innerHTML=[0,1,2,3,4].map(i=>`<span>${sh.res[i]===undefined?"":sh.res[i]?"⚽":"🧤"}</span>`).join("");}
+function resetPitch(){const k=$("keeper"),b=$("ball");k.style.transform="translateX(-50%)";b.style.cssText="";$("banner").className="banner";}
+function nextShot(){
+  scoreDots();resetPitch();
+  if(sh.n>=5)return endShoot();
+  const q=makeQ(sh.topic);
+  drawQ($("shootQ"),q,ok=>{
+    sh.res.push(ok);sh.n++;if(ok){sh.goals++;addXP(10);badge("first");}
+    const side=Math.random()<.5?-1:1,k=$("keeper"),b=$("ball"),bn=$("banner");
+    b.style.bottom="110px";b.style.fontSize="30px";b.style.left=`calc(50% + ${side*95}px)`;
+    k.style.transform=`translateX(calc(-50% + ${(ok?-side:side)*85}px)) rotate(${(ok?-side:side)*35}deg)`;
+    setTimeout(()=>{bn.textContent=ok?"GOAL! ⚽":"SAVED! 🧤";bn.style.color=ok?"var(--gold)":"#fff";bn.classList.add("show");scoreDots();},450);
+    const btn=document.createElement("button");btn.className="pbtn gold";btn.style.marginTop="12px";btn.textContent=sh.n>=5?"See result 🏁":"Next penalty ➡️";btn.onclick=nextShot;
+    $("shootQ").querySelector(".qbox").appendChild(btn);
+  });
+}
+function endShoot(){
+  $("shootPlay").classList.add("hidden");const e=$("shootEnd");e.classList.remove("hidden");
+  const g=sh.goals;let bonus=0;if(g===5){bonus=30;addXP(30);badge("perfect");confetti();}
+  const msg=g===5?"PERFECT! Unstoppable! 🦸":g>=4?"Brilliant striker! 🌟":g>=3?"Good match! Keep training 💪":"The keeper won this time. Try again! 🔁";
+  e.innerHTML=`<div class="huge">${g>=4?"🏆":g>=3?"🥈":"🧤"}</div><h2>${g} / 5 goals</h2><p>${msg}</p><p class="note">+${g*10+bonus} XP</p><div class="row" style="justify-content:center"><button class="pbtn gold" id="shAgain">Play again ⚽</button><button class="pbtn alt" id="shOther">Other topic</button></div>`;
+  $("shAgain").onclick=()=>initShoot(sh.topic);if(sh.topic.startsWith("bk-")){const b=document.createElement("button");b.className="pbtn alt";b.textContent="📖 Back to lesson";b.onclick=()=>go("book",sh.topic.slice(3));$("shOther").after(b);}$("shOther").onclick=()=>{WEAK=false;initShoot();};
+}
+
+/* ================= EXAM ================= */
+let ex={};
+function initExam(){$("title").textContent=TITLES.exam;$("examIntro").classList.remove("hidden");$("examPlay").classList.add("hidden");$("examEnd").classList.add("hidden");}
+$("examStart").onclick=()=>startExam(shuffle(["letterSound","letterSound","soundLetter","letterStart","kagunita","kagunita","wordMeaning","wordMeaning","wordMeaning","meaningWord","meaningWord","meaningWord","numeral","numeral","opposite","opposite","plural","plural","gender","gender"]).map(k=>()=>Q[k]()),"main");
+$("examBook").onclick=()=>startExam(Array.from({length:20},()=>()=>bookQ()),"book");
+$("bkAllTest").onclick=()=>{go("exam");startExam(Array.from({length:20},()=>()=>bookQ()),"book");};
+function startExam(plan,kind,L){
+  ex={plan,i:0,score:0,wrong:[],kind,L,total:plan.length};
+  $("examIntro").classList.add("hidden");$("examEnd").classList.add("hidden");$("examPlay").classList.remove("hidden");
+  $("title").textContent=kind==="lesson"?"📝 ಪಾಠ "+L.n+" Test":kind==="book"?"📝 Textbook Test":TITLES.exam;nextExam();
+}
+function nextExam(){
+  if(ex.i>=ex.total)return endExam();
+  $("examProg").style.width=(ex.i/ex.total*100)+"%";
+  const q=ex.plan[ex.i]();
+  drawQ($("examQ"),q,ok=>{if(ok)ex.score++;else ex.wrong.push(q);ex.i++;setTimeout(nextExam,450);},{silent:true,noAuto:false});
+}
+function endExam(){
+  $("examPlay").classList.add("hidden");const e=$("examEnd");e.classList.remove("hidden");
+  const s=ex.score,T=ex.total,pc=s/T;addXP(s*5);
+  if(ex.kind==="main"){if(S.bestExam==null||s>S.bestExam)S.bestExam=s;if(s>=18){badge("exam");}}
+  if(ex.kind==="book"){if(S.bestBook==null||s>S.bestBook)S.bestBook=s;}
+  save();if(pc>=.9)confetti();
+  const grade=pc>=.9?"Champion! Ready for the test 🏆":pc>=.75?"Great work! A little more practice ⭐":pc>=.5?"Good effort. Train the weak spots 💪":"Keep training, hero! You'll get there 🔁";
+  e.innerHTML=`<div class="huge">${pc>=.9?"🏆":pc>=.75?"🥇":pc>=.5?"🥈":"⚽"}</div><h2>${s} / ${T} marks</h2><p>${grade}</p><p class="note">+${s*5} XP</p>${ex.wrong.length?`<h3>Let's fix these:</h3><div class="reviewList kn">${ex.wrong.map(q=>`<div>❌ ${q.exp}</div>`).join("")}</div>`:""}<div class="row" style="justify-content:center"><button class="pbtn gold" id="exAgain">Play again</button>${ex.kind==="lesson"?`<button class="pbtn alt" id="exLesson">📖 Back to lesson</button>`:""}</div>`;
+  const k=ex.kind,L=ex.L;
+  $("exAgain").onclick=()=>k==="main"?initExam():k==="book"?startExam(Array.from({length:20},()=>()=>bookQ()),"book"):startExam(Array.from({length:10},()=>()=>bookQ(L)),"lesson",L);
+  if(k==="lesson")$("exLesson").onclick=()=>go("book",L.n);
+}
+
+/* ================= TEXTBOOK SCREEN ================= */
+let bkPart=1;
+function lessonMastery(L){const ids=[...L.words,...L.ex].map(x=>x.id);const m=ids.filter(id=>S.items[id]&&S.items[id].s>=2).length;return Math.round(m/ids.length*100);}
+function renderBook(n){
+  if(n)return showLesson(bkL(n));
+  $("bkList").classList.remove("hidden");$("bkLesson").classList.add("hidden");
+  $("bkParts").innerHTML=[[1,"ಭಾಗ ೧ · Part 1"],[2,"ಭಾಗ ೨ · Part 2"]].map(p=>`<button class="tab kn ${p[0]===bkPart?"on":""}" data-p="${p[0]}">${p[1]}</button>`).join("");
+  $("bkParts").querySelectorAll(".tab").forEach(b=>b.onclick=()=>{bkPart=+b.dataset.p;renderBook();});
+  $("bkGrid").innerHTML=BOOK.filter(L=>L.p===bkPart).map(L=>{const m=lessonMastery(L);return`<button class="mcard bk" data-n="${L.n}"><span class="ic">${L.em}</span><small>ಪಾಠ ${L.n} · ${L.t}</small><b class="kn">${L.kn}</b><small>${L.en}</small><span class="mbar"><i style="width:${m}%"></i></span><small>${m}% mastered${m>=80?" ⭐":""}</small></button>`;}).join("");
+  $("bkGrid").querySelectorAll(".bk").forEach(b=>b.onclick=()=>showLesson(bkL(b.dataset.n)));
+}
+function showLesson(L){
+  $("bkList").classList.add("hidden");const v=$("bkLesson");v.classList.remove("hidden");window.scrollTo(0,0);
+  $("title").textContent="📖 ಪಾಠ "+L.n;
+  let h=`<div class="panel"><div style="font-size:64px">${L.em}</div><div style="flex:1;min-width:200px"><small class="note">ಪಾಠ ${L.n} · ${L.t}${L.by?" · "+L.by:""}</small><h2 class="kn" style="margin:4px 0">${L.kn}</h2><div class="note">${tl(L.kn)} · ${L.en}</div></div><button class="pbtn alt" id="bkSay">🔊</button></div>
+  <div class="row"><button class="pbtn gold" data-go="shoot:bk-${L.n}">⚽ Lesson shootout</button><button class="pbtn" id="bkTest">📝 Lesson test (10)</button><button class="pbtn alt" id="bkBack">⬅ All lessons</button></div>
+  <h3 class="sec">📘 What is this lesson about?</h3><div class="infobox">${L.about}</div>
+  <h3 class="sec kn">⭐ ನೆನಪಿಡಿ · Remember for the exam</h3><div class="infobox kn"><ul class="facts">${L.facts.map((f,i)=>`<li data-i="${i}">${f} <span class="spk">🔊</span></li>`).join("")}</ul></div>
+  <h3 class="sec kn">🃏 ಅರ್ಥ ತಿಳಿಯಿರಿ · Word meanings <small class="note">(tap a card to flip)</small></h3>
+  <div class="fgrid">${L.words.map((w,i)=>`<button class="fcard kn" data-i="${i}"><span class="fw">${w.w}</span><span class="ft">${tl(w.w)}</span><span class="fm">${w.m}</span></button>`).join("")}</div>`;
+  if(L.ORDER)h+=`<h3 class="sec kn">✉️ ರಜಾ ಪತ್ರ ಕಟ್ಟಿ · Build the leave letter</h3><p class="note">Tap the parts in the correct order, top to bottom.</p><div id="ordOut" class="ordOut kn"></div><div id="ordTiles" class="tiles kn"></div>`;
+  if(L.GADE)h+=`<h3 class="sec kn">💬 ಗಾದೆಗಳು · Proverbs</h3><div class="infobox kn"><ul class="facts">${L.GADE.map((g,i)=>`<li data-g="${i}"><b>${g[0]} ${g[1]}</b> <span class="spk">🔊</span><br><small class="note">${g[2]}</small></li>`).join("")}</ul></div>`;
+  if(L.ex.length)h+=`<h3 class="sec kn">📝 ಅಭ್ಯಾಸ · Book questions <small class="note">(think first, then tap to see the answer)</small></h3><div class="qa kn">${L.ex.filter(x=>!x.id.includes(":g")).map(x=>`<button class="qaItem"><span>${x.q}</span><b>✅ ${x.a}</b></button>`).join("")}</div>`;
+  h+=`<p class="note" style="margin-top:18px">Read the full lesson in the textbook first — this app helps you practise and remember it.</p>`;
+  v.innerHTML=h;
+  $("bkSay").onclick=()=>say(L.kn,tl(L.kn));$("bkBack").onclick=()=>{$("title").textContent=TITLES.book;renderBook();};
+  $("bkTest").onclick=()=>{go("exam");startExam(Array.from({length:10},()=>()=>bookQ(L)),"lesson",L);};
+  v.querySelectorAll(".facts li[data-i]").forEach(li=>li.onclick=()=>say(L.facts[+li.dataset.i]));
+  v.querySelectorAll(".facts li[data-g]").forEach(li=>li.onclick=()=>{const g=L.GADE[+li.dataset.g];say(g[0]+" "+g[1]);});
+  v.querySelectorAll(".fcard").forEach(c=>c.onclick=()=>{const w=L.words[+c.dataset.i];c.classList.toggle("flip");say(c.classList.contains("flip")?w.m:w.w,tl(w.w));});
+  v.querySelectorAll(".qaItem").forEach(b=>b.onclick=()=>b.classList.toggle("show"));
+  if(L.ORDER)initOrder(L);
+}
+function initOrder(L){
+  let done=[];const tiles=shuffle(L.ORDER.map((t,i)=>({t,i})));
+  const draw=()=>{$("ordOut").innerHTML=done.map(i=>`<div>✅ ${L.ORDER[i]}</div>`).join("")||`<div class="note">Your letter will appear here…</div>`;
+    $("ordTiles").innerHTML=tiles.filter(x=>!done.includes(x.i)).map(x=>`<button class="tile" data-i="${x.i}">${x.t}</button>`).join("");
+    $("ordTiles").querySelectorAll(".tile").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
+      if(i===done.length){done.push(i);if(done.length===L.ORDER.length){addXP(20);confetti();toast("Perfect letter! +20 XP ✉️");record("B:12:order",true);}draw();}
+      else{b.classList.add("shake");toast("Not yet! What comes next?");setTimeout(()=>b.classList.remove("shake"),400);}});};
+  draw();
+}
+
+/* ================= MEMORY ================= */
+let mem={};
+function initMemory(cat){
+  cat=cat||mem.cat||"football";
+  $("memCats").innerHTML=Object.entries(CATS).map(([k,c])=>`<button class="tab ${k===cat?"on":""}" data-k="${k}">${c.e} ${c.n}</button>`).join("");
+  $("memCats").querySelectorAll(".tab").forEach(b=>b.onclick=()=>initMemory(b.dataset.k));
+  const words=shuffle(WORDS.filter(w=>w.cat===cat)).slice(0,6);
+  const cards=shuffle(words.flatMap((w,i)=>[{p:i,t:"k",w},{p:i,t:"e",w}]));
+  mem={cat,cards,open:[],done:0,moves:0,lock:false};
+  $("memInfo").textContent="Find the pairs: Kannada word ↔ picture. Moves: 0";
+  $("memGrid").innerHTML=cards.map((c,i)=>`<button class="mtile" data-i="${i}">⚽</button>`).join("");
+  $("memGrid").querySelectorAll(".mtile").forEach(b=>b.onclick=()=>flip(+b.dataset.i,b));
+}
+function face(c){return c.t==="k"?`<div><div class="k">${c.w.kn}</div><div style="font-size:12px;opacity:.7">${c.w.tr}</div></div>`:`<div><div class="e">${c.w.em}</div><div>${c.w.en}</div></div>`;}
+function flip(i,b){
+  const c=mem.cards[i];if(mem.lock||c.done||mem.open.includes(i))return;
+  b.classList.add("face");b.innerHTML=face(c);if(c.t==="k")say(c.w.kn,c.w.tr);
+  mem.open.push(i);if(mem.open.length<2)return;
+  mem.moves++;$("memInfo").textContent="Find the pairs: Kannada word ↔ picture. Moves: "+mem.moves;
+  const [a,z]=mem.open.map(x=>mem.cards[x]);const tiles=mem.open.map(x=>$("memGrid").children[x]);
+  if(a.p===z.p){a.done=z.done=true;tiles.forEach(t=>t.classList.add("done"));record(a.w.id,true);mem.open=[];mem.done++;
+    if(mem.done===6){addXP(30);if(mem.moves<=10)badge("memory");confetti();setTimeout(()=>{$("memInfo").innerHTML=`🎉 All pairs in ${mem.moves} moves! +30 XP <button class="pbtn gold" id="memAgain" style="margin-left:8px">Play again</button>`;$("memAgain").onclick=()=>initMemory(mem.cat);},400);}}
+  else{mem.lock=true;setTimeout(()=>{tiles.forEach(t=>{t.classList.remove("face");t.innerHTML="⚽";});mem.open=[];mem.lock=false;},1000);}
+}
+
+/* ================= BUILDER ================= */
+let bd={};
+function initBuilder(){
+  let i;do{i=Math.floor(Math.random()*SENT.length);}while(SENT.length>1&&i===bd.i);
+  const [words,en]=SENT[i];bd={i,words,en,placed:[],bank:shuffle(words.map((w,k)=>({w,k})))};
+  if(bd.bank.map(x=>x.k).join()===words.map((_,k)=>k).join())bd.bank.reverse();
+  $("bEn").textContent=en;$("bMsg").textContent="";drawBuilder();
+}
+function drawBuilder(){
+  $("bSlots").innerHTML=bd.placed.length?bd.placed.map((x,j)=>`<button class="tile" data-j="${j}">${x.w}</button>`).join(""):`<span class="note">Tap words below ⬇️</span>`;
+  $("bBank").innerHTML=bd.bank.map((x,j)=>`<button class="tile ${bd.placed.includes(x)?"used":""}" data-j="${j}">${x.w}</button>`).join("");
+  $("bSlots").querySelectorAll(".tile").forEach(b=>b.onclick=()=>{bd.placed.splice(+b.dataset.j,1);drawBuilder();});
+  $("bBank").querySelectorAll(".tile").forEach(b=>b.onclick=()=>{const x=bd.bank[+b.dataset.j];if(bd.placed.includes(x))return;bd.placed.push(x);say(x.w);drawBuilder();});
+}
+$("bReset").onclick=()=>{bd.placed=[];$("bMsg").textContent="";drawBuilder();};
+$("bNext").onclick=initBuilder;
+$("bCheck").onclick=()=>{
+  if(bd.placed.length<bd.words.length){$("bMsg").textContent="Use all the words first! 🙂";return;}
+  const ok=bd.placed.map(x=>x.w).join(" ")===bd.words.join(" ");const full=bd.words.join(" ");
+  record("S:"+bd.i,ok);
+  if(ok){addXP(15);S.built++;save();if(S.built>=5)badge("builder");$("bMsg").innerHTML="⚽ GOAL! Perfect sentence! +15 XP";confetti();say(full);}
+  else{$("bMsg").innerHTML=`🧤 Close! The right order is: <b>${full}</b>`;say(full);}
+};
+
+/* ================= GRAMMAR ================= */
+let gTab="opp";
+function renderGrammar(){
+  const tabs=[["opp","ವಿರುದ್ಧ ಪದಗಳು · Opposites"],["plu","ಏಕವಚನ–ಬಹುವಚನ · Plurals"],["gen","ಲಿಂಗ · Gender"]];
+  $("gTabs").innerHTML=tabs.map(t=>`<button class="tab kn ${t[0]===gTab?"on":""}" data-t="${t[0]}">${t[1]}</button>`).join("");
+  $("gTabs").querySelectorAll(".tab").forEach(b=>b.onclick=()=>{gTab=b.dataset.t;renderGrammar();});
+  const notes={opp:"Opposite words: big ↔ small. Tap a card to hear both.",plu:"One → many. Most words add ಗಳು (maragaLu). People words often add ರು (huDugaru) or ಯರು (huDugiyaru).",gen:"Boy word ↔ girl word. Many girl words end in ಇ / ಿ (ಅಜ್ಜ → ಅಜ್ಜಿ)."};
+  $("gNote").textContent=notes[gTab];
+  let rows;
+  if(gTab==="opp")rows=OPP.map(o=>[o.a,o.atr+" · "+o.aen,o.b,o.btr+" · "+o.ben]);
+  else if(gTab==="plu")rows=PLU.map(p=>[p.a,p.atr+" · "+p.en,p.b,p.btr]);
+  else rows=GEN.map(g=>[g.a,g.atr+" · "+g.aen,g.b,g.btr+" · "+g.ben]);
+  $("gGrid").innerHTML=rows.map((r,i)=>`<button class="gcard" data-i="${i}"><div><div class="k">${r[0]}</div><div class="t">${r[1]}</div></div><div class="arrow">${gTab==="plu"?"→":"↔"}</div><div style="text-align:right"><div class="k">${r[2]}</div><div class="t">${r[3]}</div></div></button>`).join("");
+  $("gGrid").querySelectorAll(".gcard").forEach(b=>b.onclick=()=>{const r=rows[+b.dataset.i];say(r[0]);setTimeout(()=>say(r[2]),1000);});
+}
+
+/* ================= TRACE ================= */
+const TRACE_LIST=LETTERS.filter(l=>l.ch.length===1||l.type==="Yogavahaka");
+let tr={i:0},drawing=false,last=null;
+function initTrace(ch){
+  if(ch){const j=TRACE_LIST.findIndex(l=>l.ch===ch);if(j>=0)tr.i=j;}
+  $("tChips").innerHTML=TRACE_LIST.map((l,i)=>`<button class="chip ${i===tr.i?"on":""}" data-i="${i}">${l.ch}</button>`).join("");
+  $("tChips").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{tr.i=+b.dataset.i;initTrace();});
+  const on=$("tChips").children[tr.i];if(on)on.scrollIntoView({inline:"center",block:"nearest"});
+  $("tStars").textContent="";
+  (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(setupCanvas);
+}
+function setupCanvas(){
+  const w=$("traceWrap"),r=w.getBoundingClientRect(),d=window.devicePixelRatio||1,size=Math.round(r.width*d);
+  [$("tGuide"),$("tDraw")].forEach(c=>{c.width=size;c.height=size;});
+  const g=$("tGuide").getContext("2d");g.clearRect(0,0,size,size);
+  g.strokeStyle="#e3e8f5";g.lineWidth=2*d;g.setLineDash([8*d,8*d]);g.beginPath();g.moveTo(0,size/2);g.lineTo(size,size/2);g.stroke();g.setLineDash([]);
+  g.fillStyle="#cfd8ee";g.textAlign="center";g.textBaseline="middle";g.font=`700 ${size*0.72}px 'Baloo Tamma 2','Noto Sans Kannada',sans-serif`;
+  g.fillText(TRACE_LIST[tr.i].ch,size/2,size*0.55);
+  tr.size=size;tr.d=d;clearDraw();
+}
+function clearDraw(){const c=$("tDraw");c.getContext("2d").clearRect(0,0,c.width,c.height);tr.ink=0;$("tStars").textContent="";}
+function pos(e){const r=$("tDraw").getBoundingClientRect();return{x:(e.clientX-r.left)*tr.d,y:(e.clientY-r.top)*tr.d};}
+const dc=$("tDraw");
+dc.addEventListener("pointerdown",e=>{e.preventDefault();drawing=true;last=pos(e);try{dc.setPointerCapture(e.pointerId);}catch(_){}});
+dc.addEventListener("pointermove",e=>{if(!drawing)return;e.preventDefault();const p=pos(e),c=dc.getContext("2d");c.strokeStyle="#1f6fe0";c.lineCap="round";c.lineJoin="round";c.lineWidth=tr.size*0.035;c.beginPath();c.moveTo(last.x,last.y);c.lineTo(p.x,p.y);c.stroke();tr.ink+=Math.hypot(p.x-last.x,p.y-last.y);last=p;});
+["pointerup","pointercancel","pointerleave"].forEach(ev=>dc.addEventListener(ev,()=>{drawing=false;}));
+$("tClear").onclick=clearDraw;
+$("tSay").onclick=()=>{const l=TRACE_LIST[tr.i];say(l.ch,l.tr);};
+$("tNext").onclick=()=>{tr.i=(tr.i+1)%TRACE_LIST.length;initTrace();};
+$("tCheck").onclick=()=>{
+  const size=tr.size;if(tr.ink<size*0.6){$("tStars").textContent="✏️ Trace the whole letter first!";return;}
+  const m=document.createElement("canvas");m.width=m.height=size;const g=m.getContext("2d");
+  g.textAlign="center";g.textBaseline="middle";g.font=`700 ${size*0.72}px 'Baloo Tamma 2','Noto Sans Kannada',sans-serif`;g.fillStyle="#000";g.strokeStyle="#000";g.lineWidth=size*0.05;g.lineJoin="round";
+  const ch=TRACE_LIST[tr.i].ch;g.fillText(ch,size/2,size*0.55);g.strokeText(ch,size/2,size*0.55);
+  const md=g.getImageData(0,0,size,size).data,dd=dc.getContext("2d").getImageData(0,0,size,size).data;
+  let inside=0,total=0,letterPx=0,covered=0;
+  for(let i=3;i<md.length;i+=16){const L=md[i]>0,D=dd[i]>0;if(D){total++;if(L)inside++;}if(L){letterPx++;if(D)covered++;}}
+  const acc=total?inside/total:0,cov=letterPx?covered/letterPx:0;
+  const stars=acc>0.85&&cov>0.35?3:acc>0.7&&cov>0.2?2:1;
+  $("tStars").textContent="⭐".repeat(stars)+"☆".repeat(3-stars)+(stars===3?"  Super!":stars===2?"  Nice!":"  Try again, slowly");
+  addXP(stars*5);if(stars===3){badge("trace");say(ch);}
+};
+window.addEventListener("resize",()=>{if(!$("s-trace").classList.contains("hidden"))setupCanvas();});
+
+/* ================= COACH ================= */
+function renderCoach(){
+  const mastered=pre=>Object.entries(S.items).filter(([k,v])=>k.startsWith(pre)&&v.s>=3).length;
+  const tot=Object.values(S.items).reduce((a,v)=>({c:a.c+v.c,w:a.w+v.w}),{c:0,w:0});
+  const acc=tot.c+tot.w?Math.round(tot.c/(tot.c+tot.w)*100)+"%":"—";
+  $("coachStats").innerHTML=[["Letters mastered",mastered("L:")+" / 49"],["Words mastered",mastered("W:")+" / "+WORDS.length],["Kagunita forms mastered",mastered("K:")],["Grammar items mastered",mastered("O:")+mastered("P:")+mastered("G:")+" / "+(OPP.length+PLU.length+GEN.length)],["Textbook items mastered",mastered("B:")+" / "+BOOK.reduce((a,L)=>a+L.words.length+L.ex.length,0)],["Best Textbook test",S.bestBook==null?"—":S.bestBook+" / 20"],["Overall accuracy",acc],["Questions answered",tot.c+tot.w],["Best Final Match",S.bestExam==null?"—":S.bestExam+" / 20"],["Daily streak","🔥 "+S.streak+" days"]].map(s=>`<div class="stat"><b>${s[1]}</b>${s[0]}</div>`).join("");
+  const label=id=>{const [p,...r]=id.split(":");const k=r[r.length-1];
+    if(p==="L"){const l=LETTERS.find(x=>x.ch===k);return[k,l?l.tr:""];}
+    if(p==="W"){const w=WORDS.find(x=>x.id===id);return w?[w.kn,w.tr+" · "+w.en]:[k,""];}
+    if(p==="O"){const o=OPP.find(x=>x.id===id);return[o.a+" ↔ "+o.b,o.aen+" ↔ "+o.ben];}
+    if(p==="P"){const o=PLU.find(x=>x.id===id);return[o.a+" → "+o.b,"plural"];}
+    if(p==="G"){const o=GEN.find(x=>x.id===id);return[o.a+" ↔ "+o.b,"gender"];}
+    if(p==="S"){return["Sentence",SENT[+k]?SENT[+k][1]:""];}
+    if(p==="B"){const L=bkL(r[0]);if(!L)return[k,""];const w=L.words.find(x=>x.id===id);if(w)return[w.w,"ಪಾಠ "+L.n+" · "+w.m];const x=L.ex.find(x=>x.id===id);if(x)return[x.a,"ಪಾಠ "+L.n+" · "+x.q];return[L.kn,"ಪಾಠ "+L.n];}
+    return[k,"kagunita"];};
+  const weak=Object.entries(S.items).filter(([k,v])=>v.w>0).sort((a,b)=>(b[1].w-b[1].s)-(a[1].w-a[1].s)).slice(0,12);
+  $("coachWeak").innerHTML=weak.length?weak.map(([id,v])=>{const l=label(id);return`<div class="wcard"><div class="k">${esc(l[0])}</div><div class="en">${esc(l[1])}</div><div class="t">❌ ${v.w} · ✅ ${v.c}</div></div>`;}).join(""):`<p class="note">Nothing yet. Play a few games and weak spots will appear here.</p>`;
+}
+$("resetBtn").onclick=()=>$("confirmModal").classList.remove("hidden");
+$("cNo").onclick=()=>$("confirmModal").classList.add("hidden");
+$("cYes").onclick=()=>{const n=S.name,a=S.av;S={name:n,av:a,xp:0,items:{},badges:[],seen:[],combo:0,built:0,day:"",streak:0,bestExam:null};save();$("confirmModal").classList.add("hidden");go("home");};
+
+go("home");
+</script>
+</body>
+</html>
