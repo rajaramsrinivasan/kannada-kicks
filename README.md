@@ -21,3 +21,18 @@ Every word and English instruction can be pre-recorded once with ElevenLabs. The
 Re-running later only records new lines. Changing the voice re-records everything with the new voice.
 
 `tools/speech_list.json` lists every line the app can speak. It is regenerated whenever the app's content changes.
+
+## Pictures (OpenAI)
+
+The app shows a cartoon picture for each textbook word, everyday word and letter example, plus lesson covers, the six heroes and Coach. Until a picture exists, the emoji is shown.
+
+1. In OpenAI (platform.openai.com), create an API key and add a little credit.
+2. In this repo, open **Settings > Secrets and variables > Actions > New repository secret**. Name it `OPENAI_API_KEY` and paste the key.
+3. Open **Actions > Draw pictures (OpenAI) > Run workflow** and keep **limit = 10** for a test run.
+4. Check the pictures in the app. If you like them, run it again with **limit = 0** to draw the rest (about 320 pictures).
+
+Cost is roughly $0.04 per picture at medium quality, so about $13 for everything; low quality is about a quarter of that. Pictures that are already drawn are never redrawn.
+
+If the run says your organisation must be verified, open platform.openai.com > Settings > Organization > General and verify it, then run again.
+
+To change a picture, edit its prompt in `tools/build_image_list.py`, run `python3 tools/build_image_list.py`, commit, and run the workflow again. Only changed pictures are redrawn.

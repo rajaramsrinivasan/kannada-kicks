@@ -305,7 +305,7 @@ h3.sec{color:var(--ink)}
 </style>
 <style>
 .teach{background:linear-gradient(160deg,var(--bg2),var(--card));border:2px solid var(--line);border-radius:var(--r);padding:22px;text-align:center;margin-bottom:14px}
-.temoji{font-size:56px;line-height:1}.tbig{font-size:84px;font-weight:700;line-height:1.2;color:var(--gold)}
+.temoji{font-size:56px;line-height:1}.pic{display:block;margin:0 auto;border-radius:18px;object-fit:cover;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25)}.temoji .pic{width:min(220px,50vw);height:min(220px,50vw)}.qpic{width:150px;height:150px;margin-bottom:8px}.xpic{width:64px;height:64px;display:inline-block;vertical-align:middle;margin-right:8px;border-radius:12px}.wcard .e .pic{width:96px;height:96px}.mcard .ic .pic{width:72px;height:72px;border-radius:14px}.av span .pic{width:70px;height:70px}#hAvatar .pic{width:100%;height:100%;border-radius:50%}.lcover .pic{width:150px;height:150px}.coachpic .pic{width:140px;height:140px;border-radius:50%}.fcard .fpic{width:72px;height:72px;margin-bottom:4px;border-radius:12px}.tbig{font-size:84px;font-weight:700;line-height:1.2;color:var(--gold)}
 .ttr{font-size:22px;color:var(--mute)}.ten{font-size:28px;font-weight:700;margin:8px 0}
 .sayit{margin-top:12px;background:var(--pitch2);display:inline-block;padding:8px 16px;border-radius:99px;font-weight:700}
 .okmsg{color:var(--pitch);font-weight:700}.mini{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:2px 8px}
@@ -452,7 +452,9 @@ function confetti(){const em=["⚽","⭐","🏆","🎉","✨"];for(let i=0;i<18;
 /* ================= NAV ================= */
 const SCREENS=["home","learn","book","letters","kagunita","words","trace","shoot","exam","memory","builder","grammar","coach"];
 const TITLES={home:"⚽ Kannada Kicks",learn:"🧑‍🏫 Learn with Coach",book:"📖 My Textbook",letters:"🔤 Akshara Academy",kagunita:"🧩 Kagunita Lab",words:"📚 Word Vault",trace:"✍️ Trace Training",shoot:"⚽ Penalty Shootout",exam:"🏆 Final Match",memory:"🃏 Memory Match",builder:"🧱 Sentence Builder",grammar:"💪 Grammar Gym",coach:"📊 Coach's Corner"};
+let CUR="home";
 function go(name,arg){
+  CUR=name;
   SCREENS.forEach(s=>$("s-"+s).classList.toggle("hidden",s!==name));
   $("backBtn").classList.toggle("hidden",name==="home");$("title").textContent=TITLES[name];
   window.scrollTo(0,0);stopVoice();
@@ -466,7 +468,7 @@ function renderTop(){$("xpChip").textContent="⭐ "+S.xp+" XP";$("streakChip").t
 const MISSIONS=[["letters","🔤","Akshara Academy","All 49 letters: ಸ್ವರ & ವ್ಯಂಜನ"],["kagunita","🧩","Kagunita Lab","ಕ ಕಾ ಕಿ ಕೀ… every form"],["words","📚","Word Vault","12 word teams to learn"],["trace","✍️","Trace Training","Write letters with your finger"],["shoot","⚽","Penalty Shootout","Answer right = GOAL!"],["memory","🃏","Memory Match","Find the word pairs"],["builder","🧱","Sentence Builder","Pass words into a sentence"],["grammar","💪","Grammar Gym","Opposites, plurals, gender"],["coach","📊","Coach's Corner","Progress for parents"]];
 function renderHome(){
   renderTop();const a=AVATARS[S.av]||AVATARS[0];
-  $("hAvatar").textContent=a[0];$("hName").textContent=(S.name||"Hero")+" · "+a[1];
+  $("hAvatar").innerHTML=pic("A:"+(S.av||0),a[0]);$("hName").textContent=(S.name||"Hero")+" · "+a[1];
   const {r,n}=rankOf(S.xp);$("hRank").textContent=r[1];
   $("hBar").style.width=n?Math.round((S.xp-r[0])/(n[0]-r[0])*100)+"%":"100%";
   $("hNext").textContent=n?(n[0]-S.xp)+" XP to "+n[1]:"Top rank reached!";
@@ -485,7 +487,7 @@ function renderHome(){
 }
 function openHero(){
   $("heroModal").classList.remove("hidden");$("heroName").value=S.name||"";let sel=S.av||0;
-  const draw=()=>{$("avPick").innerHTML=AVATARS.map((a,i)=>`<button class="av ${i===sel?"on":""}" data-i="${i}"><span>${a[0]}</span>${a[1]}</button>`).join("");$("avPick").querySelectorAll(".av").forEach(b=>b.onclick=()=>{sel=+b.dataset.i;draw();});};draw();
+  const draw=()=>{$("avPick").innerHTML=AVATARS.map((a,i)=>`<button class="av ${i===sel?"on":""}" data-i="${i}"><span>${pic("A:"+i,a[0])}</span>${a[1]}</button>`).join("");$("avPick").querySelectorAll(".av").forEach(b=>b.onclick=()=>{sel=+b.dataset.i;draw();});};draw();
   $("heroSave").onclick=()=>{S.name=$("heroName").value.trim()||"Hero";S.av=sel;save();$("heroModal").classList.add("hidden");renderHome();};
 }
 $("editHero").onclick=openHero;
@@ -504,7 +506,7 @@ function renderLetters(){
 }
 function showLetter(speak){
   const l=lCur;$("lpBig").textContent=l.ch;$("lpTr").textContent=l.tr;$("lpType").textContent="· "+l.type;
-  $("lpEx").innerHTML=l.w?`${l.em} <b>${l.w}</b> <span class="note">(${l.wtr}) = ${l.en}</span>`:`<span class="note">${l.en}</span>`;
+  $("lpEx").innerHTML=l.w?`${pic(l.id,l.em,"xpic")} <b>${l.w}</b> <span class="note">(${l.wtr}) = ${l.en}</span>`:`<span class="note">${l.en}</span>`;
   if(speak){say(l.ch,l.tr);if(!S.seen.includes(l.ch)){S.seen.push(l.ch);save();if(S.seen.length>=49)badge("letters");}}
 }
 $("lpSay").onclick=()=>{say(lCur.ch,lCur.tr);if(lCur.w)setTimeout(()=>say(lCur.w,lCur.wtr),900);};
@@ -528,7 +530,7 @@ function renderWords(){
   $("catChips").innerHTML=Object.entries(CATS).map(([k,c])=>`<button class="tab ${k===wCat?"on":""}" data-k="${k}">${c.e} ${c.n}</button>`).join("");
   $("catChips").querySelectorAll(".tab").forEach(b=>b.onclick=()=>{wCat=b.dataset.k;renderWords();});
   const list=WORDS.filter(w=>w.cat===wCat);
-  $("wordGrid").innerHTML=list.map((w,i)=>`<button class="wcard ${stat(w.id).s>=3?"m":""}" data-i="${i}"><div class="e">${w.em}</div><div class="k kn">${w.kn}${w.num?" <span style='color:var(--gold)'>"+w.num+"</span>":""}</div><div class="t">${w.tr}</div><div class="en">${w.en}</div></button>`).join("");
+  $("wordGrid").innerHTML=list.map((w,i)=>`<button class="wcard ${stat(w.id).s>=3?"m":""}" data-i="${i}"><div class="e">${pic(w.id,w.em)}</div><div class="k kn">${w.kn}${w.num?" <span style='color:var(--gold)'>"+w.num+"</span>":""}</div><div class="t">${w.tr}</div><div class="en">${w.en}</div></button>`).join("");
   $("wordGrid").querySelectorAll(".wcard").forEach(b=>b.onclick=()=>{const w=list[+b.dataset.i];say(w.kn,w.tr);});
 }
 $("wQuiz").onclick=()=>go("shoot","cat-"+wCat);
@@ -543,8 +545,8 @@ const Q={
  soundLetter(){const L=pickW(LETTERS);const os=fill(L,LETTERS,4,x=>x.ch);return{id:L.id,prompt:`Which letter says “<b style="color:var(--gold)">${L.tr}</b>”?`,say:[L.ch,L.tr],options:os.map(x=>opt(x.ch,x.ch,"big")),ans:L.ch,exp:`“${L.tr}” is written <b>${L.ch}</b>`};},
  letterStart(){const pool=LETTERS.filter(l=>l.w&&l.w.startsWith(l.ch)&&!(l.ch==="ಅ"));const L=pickW(pool);const others=pool.filter(x=>!x.w.startsWith(L.ch));const os=fill(L,others,4,x=>x.w);return{id:L.id,prompt:`Which word starts with <b class="kn" style="color:var(--gold);font-size:34px">${L.ch}</b> ?`,say:[L.ch,L.tr],options:os.map(x=>opt(x.w,`<span class="kn">${x.em} ${x.w}</span><span class="sub">${x.en}</span>`)),ans:L.w,exp:`${L.em} <b>${L.w}</b> (${L.wtr}) starts with ${L.ch}`};},
  kagunita(){const c=pick(KCONS);const f=kForms(c);const t=pick(f.slice(1,13));const id="K:"+t.k;const os=fill(t,f.slice(0,13),4,x=>x.k);return{id,prompt:`Which letter says “<b style="color:var(--gold)">${t.tr}</b>”?`,say:[t.k,t.tr],options:os.map(x=>opt(x.k,x.k,"big")),ans:t.k,exp:`${c[0]} + ${t.sign} = <b>${t.k}</b> (${t.tr})`};},
- wordMeaning(pool){const W=pickW(pool||WORDS);const os=fill(W,(pool&&pool.length>=4)?pool:WORDS,4,x=>x.en);return{id:W.id,prompt:"What does this word mean?",big:W.kn,bigSmall:W.kn.length>5,sub:W.tr,say:[W.kn,W.tr],options:os.map(x=>opt(x.en,`${x.em} ${x.en}`)),ans:W.en,exp:`${W.em} <b class="kn">${W.kn}</b> (${W.tr}) = ${W.en}`};},
- meaningWord(pool){const W=pickW(pool||WORDS);const os=fill(W,(pool&&pool.length>=4)?pool:WORDS,4,x=>x.kn);return{id:W.id,prompt:`Which is <b style="color:var(--gold)">${W.em} ${W.en}</b> in Kannada?`,options:os.map(x=>knOpt(x.kn,x.tr)),ans:W.kn,exp:`${W.en} = <b class="kn">${W.kn}</b> (${W.tr})`,sayAfter:[W.kn,W.tr]};},
+ wordMeaning(pool){const W=pickW(pool||WORDS);const os=fill(W,(pool&&pool.length>=4)?pool:WORDS,4,x=>x.en);return{id:W.id,expPic:W.id,prompt:"What does this word mean?",big:W.kn,bigSmall:W.kn.length>5,sub:W.tr,say:[W.kn,W.tr],options:os.map(x=>opt(x.en,`${x.em} ${x.en}`)),ans:W.en,exp:`${W.em} <b class="kn">${W.kn}</b> (${W.tr}) = ${W.en}`};},
+ meaningWord(pool){const W=pickW(pool||WORDS);const os=fill(W,(pool&&pool.length>=4)?pool:WORDS,4,x=>x.kn);return{id:W.id,pic:W.id,prompt:`Which is <b style="color:var(--gold)">${W.em} ${W.en}</b> in Kannada?`,options:os.map(x=>knOpt(x.kn,x.tr)),ans:W.kn,exp:`${W.en} = <b class="kn">${W.kn}</b> (${W.tr})`,sayAfter:[W.kn,W.tr]};},
  numeral(){const nums=WORDS.filter(w=>w.cat==="numbers");const W=pickW(nums);const os=fill(W,nums,4,x=>x.kn);return{id:W.id,prompt:"Which word matches this Kannada number?",big:W.num,options:os.map(x=>knOpt(x.kn,x.tr)),ans:W.kn,exp:`${W.num} = <b class="kn">${W.kn}</b> (${W.tr}) = ${W.en}`,sayAfter:[W.kn,W.tr]};},
  opposite(){const O=pickW(OPP);const flip=Math.random()<.5;const q=flip?[O.b,O.btr,O.ben]:[O.a,O.atr,O.aen],a=flip?[O.a,O.atr,O.aen]:[O.b,O.btr,O.ben];const pool=OPP.filter(x=>x!==O).flatMap(x=>[[x.a,x.atr],[x.b,x.btr]]);const os=shuffle([a,...shuffle(pool).slice(0,3)]);return{id:O.id,prompt:"ವಿರುದ್ಧ ಪದ · What is the OPPOSITE of",big:q[0],sub:`${q[1]} · ${q[2]}`,say:[q[0],q[1]],options:os.map(x=>knOpt(x[0],x[1])),ans:a[0],exp:`<b class="kn">${q[0]}</b> (${q[2]}) ↔ <b class="kn">${a[0]}</b> (${a[2]})`};},
  plural(){const P=pickW(PLU);const wrong=[P.a+"ಗಳು",P.a+"ರು",P.a.replace(/[ಾ-ೌ]$/,"")+"ಯರು",pick(PLU.filter(x=>x!==P)).b].filter(x=>x!==P.b);const os=shuffle([P.b,...shuffle([...new Set(wrong)]).slice(0,3)]);return{id:P.id,prompt:"ಬಹುವಚನ · Make it MANY (plural):",big:P.a,sub:`${P.atr} · one ${P.en.toLowerCase()}`,say:[P.a,P.atr],options:os.map(x=>opt(x,`<span class="kn">${x}</span>`)),ans:P.b,exp:`<b class="kn">${P.a}</b> → <b class="kn">${P.b}</b> (${P.btr})`};},
@@ -802,6 +804,11 @@ const EN_LINES={
 const PRAISE=["Goal! Well done!","Brilliant!","Super shot!","You got it!","Great job, champion!","Perfect!"];
 const OOPS=["Nice try!","Almost!","Saved by the keeper!"];
 const VO={idx:null,tok:0,enVoice:null};
+/* Pictures drawn by OpenAI (img/index.json); emoji is used when a picture is missing */
+const PIC={map:{}};
+function picSrc(id){const f=PIC.map[id];return f?"img/"+f:"";}
+function pic(id,fb,cls){const s=picSrc(id);return s?`<img class="pic ${cls||""}" src="${s}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('${(fb||"").replace(/'/g,"")}'))">`:(fb||"");}
+(async function picInit(){try{const r=await fetch("img/index.json",{cache:"no-cache"});if(r.ok){PIC.map=(await r.json()).map||{};if(CUR==="home")renderHome();else if(CUR==="words")renderWords();}}catch(e){}})();
 (async function voInit(){try{const r=await fetch("audio/index.json",{cache:"no-cache"});if(r.ok)VO.idx=await r.json();}catch(e){}})();
 function findEnVoice(){try{const vs=speechSynthesis.getVoices();VO.enVoice=vs.find(v=>/en[-_]IN/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;}catch(e){}}
 try{findEnVoice();speechSynthesis.onvoiceschanged=()=>{findVoice();findEnVoice();};}catch(e){}
@@ -857,8 +864,8 @@ function itemQ(it,dir){
     if(dir===0){const os=fill(it,pool,4,x=>x.tr);return{id:it.id,prompt:"How do you say this letter?",big:it.kn,voice:[["en",EN_LINES.letterSound],["kn",it.kn]],options:os.map(x=>opt(x.tr,x.tr)),ans:it.tr,exp:`<b>${it.kn}</b> says “${it.tr}”`,expVoice:[["en",EN_LINES.letterIs],["kn",it.kn]]};}
     const os=fill(it,pool,4,x=>x.kn);return{id:it.id,prompt:`Which letter says “<b style="color:var(--gold)">${it.tr}</b>”? <span class="note">(tap 🔊 to hear it)</span>`,voice:[["en",EN_LINES.soundLetter],["kn",it.kn]],options:os.map(x=>opt(x.kn,x.kn,"big")),ans:it.kn,exp:`“${it.tr}” is written <b>${it.kn}</b>`,expVoice:[["kn",it.kn]]};
   }
-  if(dir===0){const os=fill(it,pool,4,x=>x.en);return{id:it.id,prompt:"What does this word mean?",big:it.kn,bigSmall:it.kn.length>5,sub:it.tr,voice:[["en",EN_LINES.wordMeaning],["kn",it.kn]],options:os.map(x=>opt(x.en,`${it.kind==="word"?x.em+" ":""}${x.en}`)),ans:it.en,exp:`<b class="kn">${it.kn}</b> (${it.tr}) = ${it.en}`,expVoice:[["kn",it.kn],["en",EN_LINES.means],["en",it.en]]};}
-  const os=fill(it,pool,4,x=>x.kn);return{id:it.id,prompt:`Which is the Kannada word for “<b style="color:var(--gold)">${it.kind==="word"?it.em+" ":""}${it.en}</b>”?`,voice:[["en",EN_LINES.meaningWord],["en",it.en]],options:os.map(x=>knOpt(x.kn,x.tr)),ans:it.kn,exp:`${it.en} = <b class="kn">${it.kn}</b> (${it.tr})`,expVoice:[["kn",it.kn],["en",EN_LINES.means],["en",it.en]]};
+  if(dir===0){const os=fill(it,pool,4,x=>x.en);return{id:it.id,expPic:it.id,prompt:"What does this word mean?",big:it.kn,bigSmall:it.kn.length>5,sub:it.tr,voice:[["en",EN_LINES.wordMeaning],["kn",it.kn]],options:os.map(x=>opt(x.en,`${it.kind==="word"?x.em+" ":""}${x.en}`)),ans:it.en,exp:`<b class="kn">${it.kn}</b> (${it.tr}) = ${it.en}`,expVoice:[["kn",it.kn],["en",EN_LINES.means],["en",it.en]]};}
+  const os=fill(it,pool,4,x=>x.kn);return{id:it.id,pic:it.id,prompt:`Which is the Kannada word for “<b style="color:var(--gold)">${it.kind==="word"?it.em+" ":""}${it.en}</b>”?`,voice:[["en",EN_LINES.meaningWord],["en",it.en]],options:os.map(x=>knOpt(x.kn,x.tr)),ans:it.kn,exp:`${it.en} = <b class="kn">${it.kn}</b> (${it.tr})`,expVoice:[["kn",it.kn],["en",EN_LINES.means],["en",it.en]]};
 }
 /* Quick 5: due and weak learned items first; mixed practice if he hasn't learned enough yet */
 Q.quick=function(){
@@ -903,13 +910,13 @@ function makeQ(topic){
 function drawQ(el,q,onAnswer,opts){
   opts=opts||{};
   const voice=q.voice||(q.say?[["kn",q.say[0]]]:null);
-  el.innerHTML=`<div class="qbox"><div class="qprompt kn">${q.prompt}</div>${q.big?`<div class="qbig kn ${q.bigSmall?"small":""}">${q.big}</div>`:""}${q.sub?`<div class="note">${(opts.hideTr?"":q.sub)}</div>`:""}${voice?`<button class="qsay">🔊 Read it to me</button>`:""}<div class="opts">${q.options.map((o,i)=>`<button class="opt kn ${o.cls}" data-i="${i}">${o.html}</button>`).join("")}</div><div class="explain kn"></div></div>`;
+  el.innerHTML=`<div class="qbox">${q.pic&&picSrc(q.pic)?pic(q.pic,"","qpic"):""}<div class="qprompt kn">${q.prompt}</div>${q.big?`<div class="qbig kn ${q.bigSmall?"small":""}">${q.big}</div>`:""}${q.sub?`<div class="note">${(opts.hideTr?"":q.sub)}</div>`:""}${voice?`<button class="qsay">🔊 Read it to me</button>`:""}<div class="opts">${q.options.map((o,i)=>`<button class="opt kn ${o.cls}" data-i="${i}">${o.html}</button>`).join("")}</div><div class="explain kn"></div></div>`;
   if(voice){el.querySelector(".qsay").onclick=()=>speak(voice);if(!opts.noAuto)setTimeout(()=>speak(voice),250);}
   let done=false;
   el.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
     if(done)return;done=true;const o=q.options[+b.dataset.i];const ok=o.val===q.ans;
     if(!opts.silent){b.classList.add(ok?"right":"wrong");if(!ok)el.querySelectorAll(".opt").forEach(x=>{if(q.options[+x.dataset.i].val===q.ans)x.classList.add("right");});
-      el.querySelector(".explain").innerHTML=(ok?"✅ ":"❌ ")+q.exp+(q.expVoice||q.sayAfter?` <button class="mini" id="expSay">🔊</button>`:"");
+      el.querySelector(".explain").innerHTML=(q.expPic&&picSrc(q.expPic)?pic(q.expPic,"","xpic"):"")+(ok?"✅ ":"❌ ")+q.exp+(q.expVoice||q.sayAfter?` <button class="mini" id="expSay">🔊</button>`:"");
       const ev=q.expVoice||(q.sayAfter?[["kn",q.sayAfter[0]]]:[]);
       speak(ok?[["en",pick(PRAISE)],...ev]:[["en",pick(OOPS)],["en",EN_LINES.answerIs],...(ev.length?ev:[["kn",q.ans]])]);
       const es=el.querySelector("#expSay");if(es)es.onclick=()=>speak(ev);}
@@ -992,18 +999,18 @@ function renderBook(n){
   $("bkList").classList.remove("hidden");$("bkLesson").classList.add("hidden");
   $("bkParts").innerHTML=[[1,"ಭಾಗ ೧ · Part 1"],[2,"ಭಾಗ ೨ · Part 2"]].map(p=>`<button class="tab kn ${p[0]===bkPart?"on":""}" data-p="${p[0]}">${p[1]}</button>`).join("");
   $("bkParts").querySelectorAll(".tab").forEach(b=>b.onclick=()=>{bkPart=+b.dataset.p;renderBook();});
-  $("bkGrid").innerHTML=BOOK.filter(L=>L.p===bkPart).map(L=>{const m=lessonMastery(L);return`<button class="mcard bk" data-n="${L.n}"><span class="ic">${L.em}</span><small>ಪಾಠ ${L.n} · ${L.t}</small><b class="kn">${L.kn}</b><small>${L.en}</small><span class="mbar"><i style="width:${m}%"></i></span><small>${m}% mastered${m>=80?" ⭐":""}</small></button>`;}).join("");
+  $("bkGrid").innerHTML=BOOK.filter(L=>L.p===bkPart).map(L=>{const m=lessonMastery(L);return`<button class="mcard bk" data-n="${L.n}"><span class="ic">${pic("C:"+L.n,L.em)}</span><small>ಪಾಠ ${L.n} · ${L.t}</small><b class="kn">${L.kn}</b><small>${L.en}</small><span class="mbar"><i style="width:${m}%"></i></span><small>${m}% mastered${m>=80?" ⭐":""}</small></button>`;}).join("");
   $("bkGrid").querySelectorAll(".bk").forEach(b=>b.onclick=()=>showLesson(bkL(b.dataset.n)));
 }
 function showLesson(L){
   $("bkList").classList.add("hidden");const v=$("bkLesson");v.classList.remove("hidden");window.scrollTo(0,0);
   $("title").textContent="📖 ಪಾಠ "+L.n;
-  let h=`<div class="panel"><div style="font-size:64px">${L.em}</div><div style="flex:1;min-width:200px"><small class="note">ಪಾಠ ${L.n} · ${L.t}${L.by?" · "+L.by:""}</small><h2 class="kn" style="margin:4px 0">${L.kn}</h2><div class="note">${tl(L.kn)} · ${L.en}</div></div><button class="pbtn alt" id="bkSay">🔊</button></div>
+  let h=`<div class="panel"><div class="lcover" style="font-size:64px">${pic("C:"+L.n,L.em)}</div><div style="flex:1;min-width:200px"><small class="note">ಪಾಠ ${L.n} · ${L.t}${L.by?" · "+L.by:""}</small><h2 class="kn" style="margin:4px 0">${L.kn}</h2><div class="note">${tl(L.kn)} · ${L.en}</div></div><button class="pbtn alt" id="bkSay">🔊</button></div>
   <div class="row"><button class="pbtn gold" data-go="shoot:bk-${L.n}">⚽ Lesson shootout</button><button class="pbtn" id="bkTest">📝 Lesson test (10)</button><button class="pbtn alt" id="bkBack">⬅ All lessons</button></div>
   <h3 class="sec">📘 What is this lesson about?</h3><div class="infobox">${L.about} <button class="mini" id="bkAbout">🔊</button></div>
   <h3 class="sec kn">⭐ ನೆನಪಿಡಿ · Remember for the exam</h3><div class="infobox kn"><ul class="facts">${L.facts.map((f,i)=>`<li data-i="${i}">${f} <span class="spk">🔊</span>${L.factsEn[i]?`<br><span class="en">${L.factsEn[i]}</span>`:""}</li>`).join("")}</ul></div>
   <h3 class="sec kn">🃏 ಅರ್ಥ ತಿಳಿಯಿರಿ · Word meanings <small class="note">(tap a card to flip)</small></h3>
-  <div class="fgrid">${L.words.map((w,i)=>`<button class="fcard kn" data-i="${i}"><span class="fw">${w.w}</span><span class="ft">${tl(w.w)}</span><span class="fm">${w.m}${w.en?`<br><b style="font-family:inherit">${w.en}</b>`:""}</span></button>`).join("")}</div>`;
+  <div class="fgrid">${L.words.map((w,i)=>`<button class="fcard kn" data-i="${i}">${picSrc(w.id)?`<img class="pic fpic" src="${picSrc(w.id)}" alt="" loading="lazy">`:""}<span class="fw">${w.w}</span><span class="ft">${tl(w.w)}</span><span class="fm">${w.m}${w.en?`<br><b style="font-family:inherit">${w.en}</b>`:""}</span></button>`).join("")}</div>`;
   if(L.ORDER)h+=`<h3 class="sec kn">✉️ ರಜಾ ಪತ್ರ ಕಟ್ಟಿ · Build the leave letter</h3><p class="note">Tap the parts in the correct order, top to bottom.</p><div id="ordOut" class="ordOut kn"></div><div id="ordTiles" class="tiles kn"></div>`;
   if(L.GADE)h+=`<h3 class="sec kn">💬 ಗಾದೆಗಳು · Proverbs</h3><div class="infobox kn"><ul class="facts">${L.GADE.map((g,i)=>`<li data-g="${i}"><b>${g[0]} ${g[1]}</b> <span class="spk">🔊</span><br><small class="note">${g[2]}</small></li>`).join("")}</ul></div>`;
   if(L.ex.length)h+=`<h3 class="sec kn">📝 ಅಭ್ಯಾಸ · Book questions <small class="note">(think first, then tap to see the answer)</small></h3><div class="qa kn">${L.ex.filter(x=>!x.id.includes(":g")).map(x=>`<button class="qaItem"><span>${x.q}</span><b>✅ ${x.a}</b></button>`).join("")}</div>`;
@@ -1035,7 +1042,7 @@ function renderLearn(){
   S.set=S.set||{en:true};S.track=S.track||"mix";
   const due=dueItems().length,learned=Object.keys(S.srs||{}).length,doneToday=S.learnDay===today();
   $("learnBox").innerHTML=`<div class="result" style="padding-top:6px">
-    <div class="huge">🧑‍🏫</div><h2>Learn with Coach</h2>
+    <div class="huge coachpic">${pic("M:coach","🧑‍🏫")}</div><h2>Learn with Coach</h2>
     <p>About 10 minutes: <b>learn 5 new things</b>, a <b>quick quiz</b>, then <b>review</b> old words.<br><span class="note">Words come back after 1, 2, 4, 7, 14 and 30 days, so they stay in long-term memory.</span></p>
     ${doneToday?`<p class="okmsg">✅ Today's session is done! You can do another one for extra XP.</p>`:""}
     <div class="stats" style="max-width:560px;margin:14px auto"><div class="stat"><b>${learned}</b>things learned</div><div class="stat"><b>${due}</b>reviews due today</div></div>
@@ -1058,7 +1065,7 @@ function teachCard(){
   $("learnBox").innerHTML=`<div class="prog"><i style="width:${LS.ti/n*40}%"></i></div>
    <p class="note" style="text-align:center">New ${isL?"letter":"word"} ${LS.ti+1} of ${n}${it.lesson?" · from textbook lesson "+it.lesson:""}</p>
    <div class="teach">
-     <div class="temoji">${it.em&&!isL?it.em:""}</div>
+     <div class="temoji">${isL?(it.exKn?pic(it.id,""):""):pic(it.id,it.em||"")}</div>
      <div class="tbig kn">${it.kn}</div>
      <div class="ttr">${isL?"says “"+it.tr+"”":it.tr}</div>
      <div class="ten">${isL?(it.exKn?`${it.exEm||""} as in <b class="kn">${it.exKn}</b> (${it.exEn})`:""):"= "+it.en}</div>
@@ -1119,7 +1126,7 @@ function initMemory(cat){
   $("memGrid").innerHTML=cards.map((c,i)=>`<button class="mtile" data-i="${i}">⚽</button>`).join("");
   $("memGrid").querySelectorAll(".mtile").forEach(b=>b.onclick=()=>flip(+b.dataset.i,b));
 }
-function face(c){return c.t==="k"?`<div><div class="k">${c.w.kn}</div><div style="font-size:12px;opacity:.7">${c.w.tr}</div></div>`:`<div><div class="e">${c.w.em}</div><div>${c.w.en}</div></div>`;}
+function face(c){return c.t==="k"?`<div><div class="k">${c.w.kn}</div><div style="font-size:12px;opacity:.7">${c.w.tr}</div></div>`:`<div><div class="e">${picSrc(c.w.id)?pic(c.w.id,"","xpic"):c.w.em}</div><div>${c.w.en}</div></div>`;}
 function flip(i,b){
   const c=mem.cards[i];if(mem.lock||c.done||mem.open.includes(i))return;
   b.classList.add("face");b.innerHTML=face(c);if(c.t==="k")say(c.w.kn,c.w.tr);

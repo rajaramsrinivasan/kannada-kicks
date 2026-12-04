@@ -1,0 +1,53 @@
+name: Draw pictures (OpenAI)
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Test run: draw only this many pictures (0 = everything)"
+        required: false
+        default: "10"
+      quality:
+        description: "Picture quality: low, medium or high"
+        required: false
+        default: "medium"
+      model:
+        description: "OpenAI image model"
+        required: false
+        default: "gpt-image-1"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: draw-pictures
+  cancel-in-progress: false
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install Pillow
+        run: pip install pillow
+
+      - name: Draw pictures
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          LIMIT: ${{ inputs.limit }}
+          QUALITY: ${{ inputs.quality }}
+          MODEL: ${{ inputs.model }}
+        run: python3 tools/make_images.py
+
+      - name: Save pictures to the repo
+        if: always()
+        run: |
+          git config user.name "kannada-kicks-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add img
+          if git diff --cached --quiet; then echo "Nothing new to save."; exit 0; fi
+          git commit -m "Draw pictures"
+          git pull --rebase
+          git push
