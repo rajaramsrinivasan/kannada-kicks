@@ -41,6 +41,9 @@ def draw(prompt, path):
             return True, ""
         except urllib.error.HTTPError as e:
             msg = e.read().decode("utf-8", "ignore")[:400]
+            if "insufficient_quota" in msg or "billing" in msg.lower():
+                print("STOP: your OpenAI account has no credit. Add credit at platform.openai.com > Settings > Billing, then run again.")
+                os._exit(1)
             if e.code in (429, 500, 502, 503, 504):
                 time.sleep(2 ** attempt * 3); err = f"{e.code} {msg}"; continue
             return False, f"{e.code} {msg}"
