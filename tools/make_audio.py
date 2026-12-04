@@ -27,6 +27,9 @@ LIMIT = int(os.environ.get("LIMIT", "0") or 0)
 
 if not KEY:
     sys.exit("ELEVENLABS_API_KEY secret is missing. Add it under Settings > Secrets and variables > Actions.")
+if not KEY.startswith("sk_"):
+    sys.exit("The ELEVENLABS_API_KEY secret does not look like an API key (it should start with 'sk_'). "
+             "In ElevenLabs > Developers > API Keys, create a new key and copy the full key shown once at creation, not the Key ID.")
 if not KN:
     sys.exit("Please enter a Kannada voice ID when you run the workflow.")
 
