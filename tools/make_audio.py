@@ -75,8 +75,9 @@ def main():
         mapping[f"{lang}|{text}"] = f
         if not os.path.exists(os.path.join(CLIPS, f)):
             jobs.append((lang, text, f))
-    if LIMIT:
-        jobs = jobs[:LIMIT]
+    if LIMIT:  # test run: a mix of Kannada and English lines
+        kn = [j for j in jobs if j[0] == "kn"]; en = [j for j in jobs if j[0] == "en"]
+        jobs = (kn[:LIMIT - LIMIT // 3] + en[:LIMIT // 3])[:LIMIT]
     chars = sum(len(t) for _, t, _ in jobs)
     print(f"{len(lines)} lines in total, {len(jobs)} to record now (~{chars} characters of credit).", flush=True)
 
