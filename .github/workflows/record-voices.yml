@@ -1,0 +1,54 @@
+name: Record voices (ElevenLabs)
+
+on:
+  workflow_dispatch:
+    inputs:
+      kn_voice_id:
+        description: "ElevenLabs voice ID for Kannada"
+        required: true
+      en_voice_id:
+        description: "Voice ID for English (leave blank to use the same voice)"
+        required: false
+        default: ""
+      limit:
+        description: "Test run: record only this many lines (0 = everything)"
+        required: false
+        default: "20"
+      model_id:
+        description: "ElevenLabs model"
+        required: false
+        default: "eleven_v3"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: record-voices
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Record clips
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          KN_VOICE_ID: ${{ inputs.kn_voice_id }}
+          EN_VOICE_ID: ${{ inputs.en_voice_id }}
+          LIMIT: ${{ inputs.limit }}
+          MODEL_ID: ${{ inputs.model_id }}
+        run: python3 tools/make_audio.py
+
+      - name: Save clips to the repo
+        if: always()
+        run: |
+          git config user.name "kannada-kicks-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add audio
+          if git diff --cached --quiet; then echo "Nothing new to save."; exit 0; fi
+          git commit -m "Record voice clips"
+          git pull --rebase
+          git push

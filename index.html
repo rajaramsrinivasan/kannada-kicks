@@ -17,6 +17,11 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .hidden{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b1630">
 </head>
 <body>
 
@@ -298,6 +303,18 @@ h3.sec{color:var(--ink)}
 .shake{animation:shk .35s}@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .mcard.book{grid-column:1/-1;background:linear-gradient(135deg,#0f6a4a,#1d8a5a);border-color:var(--pitch);min-height:0;flex-direction:row;align-items:center;gap:14px}
 </style>
+<style>
+.teach{background:linear-gradient(160deg,var(--bg2),var(--card));border:2px solid var(--line);border-radius:var(--r);padding:22px;text-align:center;margin-bottom:14px}
+.temoji{font-size:56px;line-height:1}.tbig{font-size:84px;font-weight:700;line-height:1.2;color:var(--gold)}
+.ttr{font-size:22px;color:var(--mute)}.ten{font-size:28px;font-weight:700;margin:8px 0}
+.sayit{margin-top:12px;background:var(--pitch2);display:inline-block;padding:8px 16px;border-radius:99px;font-weight:700}
+.okmsg{color:var(--pitch);font-weight:700}.mini{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:2px 8px}
+.en{color:var(--mute);font-size:16px}
+.mcard.learn{grid-column:1/-1;background:linear-gradient(135deg,#a25a00,#e08a1a);border-color:var(--gold);min-height:0;flex-direction:row;align-items:center;gap:14px}
+.mcard.quick{grid-column:1/-1;background:linear-gradient(135deg,#1a4fa2,#3a7ae0);border-color:var(--blue);min-height:0;flex-direction:row;align-items:center;gap:14px}
+.toggle{display:flex;gap:10px;align-items:center;font-size:17px;margin:8px 0}.toggle input{width:26px;height:26px}
+</style>
+<section id="s-learn" class="hidden"><div id="learnBox"></div></section>
 <section id="s-book" class="hidden">
   <div id="bkList">
     <p class="note">Your school textbook <b class="kn">ಕಲಿ ಕನ್ನಡ ೪</b>. Pick a lesson to learn its word meanings, facts and book questions, then win the lesson shootout!</p>
@@ -309,12 +326,15 @@ h3.sec{color:var(--ink)}
 </section>
 <section id="s-coach" class="hidden">
   <div class="stats" id="coachStats"></div>
+  <h3 class="sec">⚙️ Settings</h3>
+  <label class="toggle"><input type="checkbox" id="setEn"> Read the instructions aloud in English</label>
+  <p class="note" id="voiceInfo"></p>
   <h3 class="sec">🎯 Needs more practice</h3>
   <div class="wgrid kn" id="coachWeak"></div>
   <div class="tips">
     <h3 style="margin:8px 0">Tips for parents</h3>
     <ul>
-      <li>10–15 minutes a day beats one long session. The 🔥 streak rewards daily practice.</li>
+      <li><b>Best routine:</b> one <b>Learn with Coach</b> session every day (10 min), plus a <b>⚡ Quick 5</b> whenever he has 2 minutes. Coach brings words back just before he would forget them.</li>
       <li>Use <b>Weak Spot Drill</b> on the home screen: it only asks the words he has got wrong.</li>
       <li>Before school tests, play the <b>Final Match</b>. 18+/20 means he is ready.</li>
       <li>Kannada audio uses the tablet's own voice. On Android, install “Kannada” in Google Text-to-Speech settings. Most iPads have no Kannada voice, so the app shows the spelling in English letters instead.</li>
@@ -396,7 +416,7 @@ const SENT=[[["ನಾನು","ಫುಟ್‌ಬಾಲ್","ಆಡುತ್ತ�
 
 const AVATARS=[["⚡","Lightning Striker"],["🛡️","Shield Keeper"],["🚀","Rocket Winger"],["☄️","Comet Captain"],["🌪️","Storm Defender"],["🔥","Blaze Midfielder"]];
 const RANKS=[[0,"Rookie 🌱"],[100,"Striker ⚽"],[300,"Captain 🎖️"],[700,"Super Hero 🦸"],[1500,"Legend 🏆"],[3000,"Kannada Champion 👑"]];
-const BADGES=[["first","⚽ First Goal"],["hat","🎩 Hat-trick (3 in a row)"],["ten","🔟 10 in a row"],["perfect","🧤 Perfect Shootout"],["letters","🔤 Saw all 49 letters"],["exam","🏆 18+ in Final Match"],["memory","🧠 Memory Master"],["builder","🧱 5 sentences built"],["trace","✍️ 3-star Tracer"],["streak3","🔥 3-day streak"],["xp500","⭐ 500 XP"]];
+const BADGES=[["first","⚽ First Goal"],["hat","🎩 Hat-trick (3 in a row)"],["ten","🔟 10 in a row"],["perfect","🧤 Perfect Shootout"],["letters","🔤 Saw all 49 letters"],["exam","🏆 18+ in Final Match"],["memory","🧠 Memory Master"],["builder","🧱 5 sentences built"],["trace","✍️ 3-star Tracer"],["streak3","🔥 3-day streak"],["xp500","⭐ 500 XP"],["coach5","🧑‍🏫 5 Coach sessions"]];
 
 /* ================= STATE ================= */
 const KEY="kannadaKicks_v1";
@@ -425,26 +445,18 @@ let knVoice=null;
 function findVoice(){try{const vs=speechSynthesis.getVoices();knVoice=vs.find(v=>/^kn/i.test(v.lang))||null;}catch(e){}}
 try{findVoice();speechSynthesis.onvoiceschanged=findVoice;}catch(e){}
 let warned=false;
-function say(text,tr){
-  try{
-    if(!("speechSynthesis" in window))throw 0;
-    speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(text);u.lang="kn-IN";u.rate=0.8;if(knVoice)u.voice=knVoice;
-    speechSynthesis.speak(u);
-    if(!knVoice&&tr){toast("🔊 "+tr+(warned?"":"  (no Kannada voice on this device)"));warned=true;}
-  }catch(e){if(tr)toast("🔊 "+tr);}
-}
+function say(text,tr){speak([["kn",text]]);}
 let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.remove("hidden");clearTimeout(tt);tt=setTimeout(()=>t.classList.add("hidden"),2600);}
 function confetti(){const em=["⚽","⭐","🏆","🎉","✨"];for(let i=0;i<18;i++){const d=document.createElement("div");d.className="confetti";d.textContent=pick(em);d.style.left=Math.random()*100+"vw";d.style.animationDelay=Math.random()*.6+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),2600);}}
 
 /* ================= NAV ================= */
-const SCREENS=["home","book","letters","kagunita","words","trace","shoot","exam","memory","builder","grammar","coach"];
-const TITLES={home:"⚽ Kannada Kicks",book:"📖 My Textbook",letters:"🔤 Akshara Academy",kagunita:"🧩 Kagunita Lab",words:"📚 Word Vault",trace:"✍️ Trace Training",shoot:"⚽ Penalty Shootout",exam:"🏆 Final Match",memory:"🃏 Memory Match",builder:"🧱 Sentence Builder",grammar:"💪 Grammar Gym",coach:"📊 Coach's Corner"};
+const SCREENS=["home","learn","book","letters","kagunita","words","trace","shoot","exam","memory","builder","grammar","coach"];
+const TITLES={home:"⚽ Kannada Kicks",learn:"🧑‍🏫 Learn with Coach",book:"📖 My Textbook",letters:"🔤 Akshara Academy",kagunita:"🧩 Kagunita Lab",words:"📚 Word Vault",trace:"✍️ Trace Training",shoot:"⚽ Penalty Shootout",exam:"🏆 Final Match",memory:"🃏 Memory Match",builder:"🧱 Sentence Builder",grammar:"💪 Grammar Gym",coach:"📊 Coach's Corner"};
 function go(name,arg){
   SCREENS.forEach(s=>$("s-"+s).classList.toggle("hidden",s!==name));
   $("backBtn").classList.toggle("hidden",name==="home");$("title").textContent=TITLES[name];
-  window.scrollTo(0,0);try{speechSynthesis.cancel();}catch(e){}
-  ({home:renderHome,book:()=>renderBook(arg),letters:renderLetters,kagunita:renderKag,words:renderWords,trace:()=>initTrace(arg),shoot:()=>initShoot(arg),exam:initExam,memory:()=>initMemory(arg),builder:initBuilder,grammar:renderGrammar,coach:renderCoach})[name]();
+  window.scrollTo(0,0);stopVoice();
+  ({home:renderHome,learn:renderLearn,book:()=>renderBook(arg),letters:renderLetters,kagunita:renderKag,words:renderWords,trace:()=>initTrace(arg),shoot:()=>initShoot(arg),exam:initExam,memory:()=>initMemory(arg),builder:initBuilder,grammar:renderGrammar,coach:renderCoach})[name]();
 }
 $("backBtn").onclick=()=>{WEAK=false;go("home");};
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(!g)return;const [n,a]=g.dataset.go.split(":");go(n,a);});
@@ -460,6 +472,9 @@ function renderHome(){
   $("hNext").textContent=n?(n[0]-S.xp)+" XP to "+n[1]:"Top rank reached!";
   const weakN=Object.keys(S.items).filter(isWeak).length;
   let h=`<button class="mcard big" data-go="exam"><span class="ic">🏆</span><span><b>The Final Match</b><br><small style="color:#e9dcff">20-question test practice${S.bestExam!=null?" · Best: "+S.bestExam+"/20":""}</small></span></button>`;
+  const due=dueItems().length,doneT=S.learnDay===today();
+  h=`<button class="mcard learn" data-go="learn"><span class="ic">🧑‍🏫</span><span><b>Learn with Coach</b> ${doneT?"✅":""}<br><small style="color:#fff1d6">${doneT?"Done today! Extra session = extra XP":"10 min a day · 5 new things"+(due?" + "+due+" reviews due":"")}</small></span></button>`
+   +`<button class="mcard quick" data-go="shoot:quick"><span class="ic">⚡</span><span><b>Quick 5</b><br><small style="color:#dbe8ff">2-minute test on your words</small></span></button>`+h;
   h+=`<button class="mcard book" data-go="book"><span class="ic">📖</span><span><b>My Textbook · ಕಲಿ ಕನ್ನಡ ೪</b><br><small style="color:#d6ffe9">16 school lessons: meanings, facts, book questions</small></span></button>`;
   if(weakN)h+=`<button class="mcard weak" id="weakBtn"><span class="ic">🎯</span><span><b>Weak Spot Drill</b><br><small style="color:#ffe1d1">${weakN} items need practice. Fix them now!</small></span></button>`;
   h+=MISSIONS.map(m=>`<button class="mcard" data-go="${m[0]}"><span class="ic">${m[1]}</span><b>${m[2]}</b><small>${m[3]}</small></button>`).join("");
@@ -736,6 +751,150 @@ Object.assign(Q,{
 function bookQ(L){const g=["bkMean","bkMean","bkWord","bkEx","bkEx","bkEx"];if(!L||(L.by&&L.by!=="ಜನಪದ"))g.push("bkAuthor");return Q[pick(g)](L);}
 TOPICS.book={n:"📖 Textbook",d:"Kali Kannada 4 — all lessons",g:["bkMean","bkWord","bkEx","bkEx","bkAuthor"]};
 
+/* ================= ENGLISH FOR THE TEXTBOOK ================= */
+const BOOK_EN={"ರಕ್ಷಣೆ":"protection","ಸೈನಿಕ":"soldier","ಸಾರ್ಥಕ":"worthwhile, meaningful","ವೈವಿಧ್ಯ":"variety","ಸಮತೆ":"equality","ಮಮತೆ":"love, affection","ಬಿತ್ತೋಣ":"let's sow (seeds)","ತೊರೆ":"give up, leave","ಬಲಿಷ್ಠ":"strong",
+"ಆಸಕ್ತಿ":"interest","ಅಭಿರುಚಿ":"liking, taste","ಖುಷಿ":"happiness","ನಿತ್ಯ":"every day","ಹುಷಾರು":"careful","ಗಾಬರಿ":"panic, fear","ಆತುರ":"hurry","ಪೊದೆ":"bush","ವಿಷ":"poison","ಗದರು":"shout at","ಬಯ್ಯು":"scold","ಹಕ್ಕು":"right","ಅರಿವು":"awareness, understanding","ಆಲಂಗಿಸು":"hug","ಚಿಕಿತ್ಸೆ":"medical treatment","ಪ್ರಾಣ":"life, breath",
+"ತಾಗಿ":"close to, touching","ಒಗೆ":"throw away","ವಿಪರೀತ":"too much","ಕಸಿಯು":"snatch","ಜಗಳ":"quarrel, fight","ಹೊರಳಾಡು":"roll around","ನಜ್ಜುಗುಜ್ಜಾಗು":"get squashed","ವಠಾರ":"row of houses","ಹಿತ್ತಿಲು":"backyard",
+"ವೈದ್ಯ":"doctor","ಪಟಾಣಿ":"small, tiny","ತಿನಿಸು":"snack, food","ಹುಳುಕು":"tooth decay","ಕಡಲೆ":"roasted gram","ಶೇಂಗಾ":"peanut","ತಪಾಸಣೆ":"check-up","ಜೇಬು":"pocket","ಬೆಂಡು ಬತ್ತಾಸು":"fair-time sweets","ಒಸಡು":"gums",
+"ತಡವರಿಸು":"fumble, search","ಸಮಾಧಾನ":"calm, peace of mind","ಒಡ್ಡೋಲಗ":"royal court","ಸಂದೇಹ":"doubt","ತಲೆತಿರುಗಿದಂತಾಗು":"feel dizzy, confused","ಔದಾರ್ಯ":"generosity","ನಿಖರ":"exact","ಗಲಾಟೆ":"noise, commotion","ಪರಸ್ಥಳ":"another place","ನೆಂಟರು":"relatives","ಗೌರವ":"respect","ಬಾದಶಹ":"emperor, king","ಗಣತಿ":"counting","ಉಡುಗೊರೆ":"gift","ಶಹಬ್ಬಾಸ್":"well done!",
+"ಕಂದಯ್ಯ":"baby, child","ಮುದ್ದು":"love, cuteness","ಹೊನ್ನು":"gold","ತಾವರಿ":"lotus","ಗಿಣಿ":"parrot","ಬಳಗ":"group, relatives","ನಡಗಿ":"walk","ಆಯಿ":"grandmother","ಕಿರುಗೆಜ್ಜೆ":"baby's anklet bells","ತೊಟ್ಲು":"cradle","ಕೂಸಿಗಿ":"to the baby","ದಿಟ್ಟಿ":"sight, evil eye","ಬಾಳಾಗ":"to the boy","ಗರಿ":"feather",
+"ಸಿರಿವಂತ":"rich person","ಸದ್ಗುಣ":"good quality","ಪ್ರಾಮಾಣಿಕ":"honest","ಶುಚಿ":"clean, neat","ಆಕಸ್ಮಾತ್":"suddenly, by accident","ಜಾಗ್ರತೆ":"care","ನಿಗಾ":"attention","ಪ್ರಮಾದ":"big mistake","ಕ್ಷಮೆ":"forgiveness","ಸಹನೆ":"patience","ಲೋಕ":"world","ಮನ":"mind",
+"ನಮಿಸು":"bow, greet","ಹೋಳು":"piece","ವಾಲಗ":"wedding pipe music","ಕೆಂಪುಮೂತಿ":"angry face","ಹೋಮ":"sacred fire ritual","ಹಿಗ್ಗು":"joy","ಬಳುಕು":"bend, sway","ವೀಳ್ಯ":"betel leaf and nut","ಛತ್ರ":"wedding hall",
+"ತರಗತಿ":"class","ಪ್ರವೇಶಿಸು":"enter","ಹಾಜರು":"present","ತಂಡ":"team","ವಿಭಜಿಸು":"divide","ಚರ್ಚೆ":"discussion","ಪುನರಾವರ್ತನೆ":"repetition","ಜಯಶಾಲಿ":"winner","ಹರಟೆ":"chit-chat","ರದ್ದು":"cancel","ಹೆಕ್ಕು":"pick out","ರಚಿಸು":"make, create",
+"ಕುತೂಹಲ":"curiosity","ಪಕ್ಷಿ ತಜ್ಞ":"bird expert","ನಿರ್ಧರಿಸು":"decide","ಖ್ಯಾತ":"famous","ಜೀವನ ನಿರ್ವಹಣೆ":"earning a living","ಧೃತಿಗೆಡು":"lose courage","ಪ್ರಭೇದ":"type, species","ಪ್ರಶಸ್ತಿ":"award","ಕರ್ತವ್ಯ":"duty",
+"ಸಿಲುಕು":"get stuck","ಪೆಚ್ಚು":"dull, sad-faced","ಕರಗು":"melt, soften","ಜಂಭ":"pride, showing off","ಗಗನ":"sky",
+"ಪತ್ರ":"letter","ಕ್ರಮ":"method, way","ಬಂಧು":"relative","ಕಾಲಕ್ರಮೇಣ":"over time","ಕಂಪ್ಯೂಟರ್":"computer","ಮೊಬೈಲ್":"mobile phone","ಯಂತ್ರಮಯ":"full of machines","ಗೈರುಹಾಜರಿ":"absence","ಲಕ್ಷಣ":"sign, quality","ಸೂಕ್ತ":"suitable, right","ಸಹಿ":"signature","ಮನ್ನಿಸು":"respect, grant","ವಿನಂತಿ":"request","ಮಾದರಿ":"sample, model",
+"ಜೋಡು":"pair","ಇಹುದೋ":"is it there?","ಮೃಗ":"deer","ಉಂಡಿ":"sweet ball (laddu)","ಎತ್ತು":"every direction","ಠಾವು":"place","ನಿಬಿಡ":"dense","ಸಾಂದ್ರ":"thick, crowded","ಬಿದಿಗೆ":"2nd day after new moon","ಚವತಿ":"4th day after new moon","ಅಷ್ಟಮಿ":"8th day after new moon","ಹುಣ್ಣಿಮೆ":"full moon day",
+"ಗಮನಿಸು":"notice","ತಾಣ":"place","ಹೆಬ್ಬಾಗಿಲು":"main gate","ರಕ್ಷಿಸು":"protect","ಸುರಕ್ಷಿತ":"safe","ಸಂಗ್ರಹಿಸು":"collect","ನಿರ್ವಹಣೆ":"management, upkeep",
+"ಬೇಬಿ":"baby","ಬರಹ":"writing","ಕಾಮನಬಿಲ್ಲು":"rainbow","ಗ್ರಂಥಾಲಯ":"library","ಅಚ್ಚು":"print, mould","ಜೋಡಣೆ":"joining, arranging","ಟೀಚರ್":"teacher","ಚೀಲ":"bag",
+"ಉದ್ಯಾನವನ":"garden, park","ಆಕರ್ಷಣೆ":"attraction","ಬೀಗು":"swell with pride","ಕೊಬ್ಬರಿ":"dry coconut","ಜಂಬ":"pride","ರೆಂಬೆಕೊಂಬೆ":"branches","ಉತ್ಪಾದಿಸು":"produce","ಬಡಾಯಿಕೊಚ್ಚು":"boast","ಶ್ರೇಷ್ಠ":"best, great","ಸಾಮರ್ಥ್ಯ":"ability","ಉಪಯೋಗ":"use","ಸಮ್ಮತಿ":"agreement","ಕೃತಜ್ಞ":"grateful","ಮೇಣ":"wax, gum","ಕಲ್ಪವೃಕ್ಷ":"wish-giving tree (coconut tree)"};
+const FACTS_EN={1:["Poet: Anekal Krishnamurthy Kati","This poem is taken from the book ‘Swatantrya Sindhura’","The thousand-pillar temple is in Moodabidire"],
+2:["Author: Mrs. Prema Shivananda","She is from Vijayapura district","She writes stories that make children's minds bloom"],
+3:["This is a short play","The boys who fought: Balu and Sethu","Message: when we share, everyone is happy"],
+4:["Poet: Shri H.K. Awati","He is from Saroor, Muddebihal taluk, Vijayapura district","The poem is taken from the book ‘Baaro Chandrama’"],
+5:["Emperor Akbar used to test how clever his ministers were","Birbal asked for three days' time","Birbal's answer: 95,615 crows"],
+6:["This is a folk tripadi, a three-line folk verse","Nobody knows who wrote folk songs. They passed from mouth to mouth","A song in which a mother praises her baby"],
+7:["The servant: Kemparaju","The mistress: Suguna Patil","The thing that broke: a flower vase"],
+8:["The wedding: bitter gourd and mango","The banana bunch bowed and welcomed everyone"],
+9:["Teams: ‘A’ and ‘Ba’","At most five words in a sentence","Time: ten minutes","Topic: lunch break"],
+10:["Born: 12 November 1896, in Mumbai","Raised by his uncle, Amiruddin Tyabji","The bird that made him curious: a yellow-throated sparrow","His wife: Tehmina","He trained in bird science at Berlin University"],
+11:["Poet: Dr. Varada Srinivas","Born: 28 July 1950, in Kasaragod","The poem is from the book ‘Baaro Baaro Chandrama’"],
+12:["A leave letter must give a proper reason","A parent's signature gives the letter more respect","The sample letter was written by Farzana of 4th class"],
+13:["Poet: Varakavi Dattatreya Ramachandra Bendre","Born: 31 January 1896, in Dharwad","Pen name: Ambikatanayadatta","His book ‘Naakutanti’ won the Jnanpith award","The poem is from the collection ‘Jeevalahari’"],
+14:["Srirangapatna is in Mandya district","Tipu Sultan built the Jamia Masjid","Tipu died in the Fourth Mysore War","Famous temple: Adi Ranganathaswamy"],
+15:["Poet: Dr. H.S. Venkateshamurthy","Born in Channagiri taluk, Davanagere district","He wrote this poem specially for this textbook"],
+16:["The coconut tree is called ‘Kalpavriksha’","The banyan tree gives shade and oxygen","The banana plant gives fruit all twelve months","The hibiscus said: we are all equal"]};
+BOOK.forEach(L=>{L.words.forEach(w=>w.en=BOOK_EN[w.w]||"");L.factsEn=FACTS_EN[L.n]||[];
+  L.ex.forEach(x=>{if(x.h==="Fill the blank")x.h="Fill in the blank with the right word.";});});
+
+/* ================= VOICE ENGINE =================
+   Plays recorded clips from audio/index.json (ElevenLabs) when present,
+   otherwise the device's own voice. Every spoken line goes through speak(). */
+const EN_LINES={
+ letterSound:"How do you say this letter?",soundLetter:"Which letter makes this sound?",letterStart:"Which word starts with this letter?",
+ wordMeaning:"What does this word mean?",meaningWord:"Which is the Kannada word for this?",numeral:"Which word matches this Kannada number?",
+ opposite:"What is the opposite of this word?",plural:"Make this word plural. More than one!",gender:"Change the gender of this word.",
+ bkWord:"Which Kannada word has this meaning?",bkAuthor:"Who wrote this lesson?",kagunita:"Which letter makes this sound?",
+ teachWord:"Let's learn a new word!",teachLetter:"Let's learn a new letter!",sayIt:"Now you say it, out loud, three times!",
+ quiz:"Time for a quick quiz!",review:"Let's review the words from before.",done:"Session complete! Great training today, champion!",
+ answerIs:"The right answer is",means:"means",letterIs:"This letter says",welcome:"Welcome back, champion! Ready to train?",
+ quick:"Quick five! Let's go!",noneDue:"No reviews today. Let's learn new things!"};
+const PRAISE=["Goal! Well done!","Brilliant!","Super shot!","You got it!","Great job, champion!","Perfect!"];
+const OOPS=["Nice try!","Almost!","Saved by the keeper!"];
+const VO={idx:null,tok:0,enVoice:null};
+(async function voInit(){try{const r=await fetch("audio/index.json",{cache:"no-cache"});if(r.ok)VO.idx=await r.json();}catch(e){}})();
+function findEnVoice(){try{const vs=speechSynthesis.getVoices();VO.enVoice=vs.find(v=>/en[-_]IN/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;}catch(e){}}
+try{findEnVoice();speechSynthesis.onvoiceschanged=()=>{findVoice();findEnVoice();};}catch(e){}
+async function clipURL(lang,text){
+  if(!VO.idx)return null;const f=VO.idx.map[lang+"|"+text.trim()];return f?"audio/clips/"+f:null;
+}
+function ttsSay(lang,text){return new Promise(res=>{try{
+  if(!("speechSynthesis" in window))return res(false);
+  const u=new SpeechSynthesisUtterance(text);
+  if(lang==="kn"){u.lang="kn-IN";u.rate=0.8;if(knVoice)u.voice=knVoice;else return res(false);}
+  else{u.lang="en-IN";u.rate=0.95;if(VO.enVoice)u.voice=VO.enVoice;}
+  u.onend=()=>res(true);u.onerror=()=>res(true);speechSynthesis.speak(u);setTimeout(()=>res(true),12000);
+}catch(e){res(false);}});}
+function stopVoice(){VO.tok++;try{speechSynthesis.cancel();}catch(e){}if(VO.cur){try{VO.cur.pause();}catch(e){}VO.cur=null;}}
+async function speak(parts){
+  stopVoice();const tok=VO.tok;
+  for(const [lang,text] of parts){
+    if(tok!==VO.tok||!text)return;if(lang==="en"&&S.set&&S.set.en===false)continue;
+    const url=await clipURL(lang,text).catch(()=>null);if(tok!==VO.tok)return;
+    if(url){await new Promise(res=>{const a=new Audio(url);VO.cur=a;a.onended=res;a.onerror=res;a.play().catch(res);});}
+    else{const ok=await ttsSay(lang,text);if(!ok&&lang==="kn")toast("🔊 "+tl(text)+(warned?"":"  (no Kannada voice on this device)")),warned=true;}
+  }
+}
+
+/* ================= SPACED REPETITION (Coach) ================= */
+const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+const GAPS=[1,2,4,7,14,30];
+function srsGet(id){S.srs=S.srs||{};return S.srs[id];}
+function srsLearn(id){S.srs=S.srs||{};if(!S.srs[id])S.srs[id]={b:0,d:today()+1};}
+function srsAnswer(id,ok){const it=srsGet(id);if(!it)return;if(ok){it.b=Math.min(it.b+1,GAPS.length-1);it.d=today()+GAPS[it.b];}else{it.b=0;it.d=today()+1;}}
+const isDue=id=>{const it=srsGet(id);return it&&it.d<=today();};
+
+/* every teachable item, with English */
+const TEACH=(()=>{
+  const letters=LETTERS.map(l=>({id:l.id,kind:"letter",kn:l.ch,tr:l.tr,en:`the sound “${l.tr}”`,em:l.em||"🔤",exKn:l.w,exEn:l.en,exEm:l.em}));
+  const words=WORDS.map(w=>({id:w.id,kind:"word",kn:w.kn,tr:w.tr,en:w.en,em:w.em,cat:w.cat}));
+  const book=BOOK.flatMap(L=>L.words.filter(w=>w.en).map(w=>({id:w.id,kind:"book",kn:w.w,tr:tl(w.w),en:w.en,knm:w.m,em:L.em,lesson:L.n})));
+  return{letter:letters,word:words,book,all:[...letters,...words,...book]};
+})();
+const teachById=id=>TEACH.all.find(x=>x.id===id);
+const TRACKS={mix:{n:"🌟 Mix",d:"Letters + words + textbook"},book:{n:"📖 Textbook",d:"Lesson words, in order"},word:{n:"📚 Everyday words",d:"Numbers, football, family…"},letter:{n:"🔤 Letters",d:"ಅ ಆ ಇ … in order"}};
+function nextNew(track,n){
+  const fresh=k=>TEACH[k].filter(x=>!srsGet(x.id));
+  if(track!=="mix")return fresh(track).slice(0,n);
+  const rot=["book","word","letter","book","word"],out=[],ptr={book:0,word:0,letter:0},F={book:fresh("book"),word:fresh("word"),letter:fresh("letter")};
+  for(let i=0;out.length<n&&i<30;i++){const k=rot[i%rot.length];if(ptr[k]<F[k].length)out.push(F[k][ptr[k]++]);}
+  return out;
+}
+/* a question about any teach item. dir 0 = Kannada→English, 1 = English→Kannada */
+function itemQ(it,dir){
+  const pool=TEACH[it.kind];
+  if(it.kind==="letter"){
+    if(dir===0){const os=fill(it,pool,4,x=>x.tr);return{id:it.id,prompt:"How do you say this letter?",big:it.kn,voice:[["en",EN_LINES.letterSound],["kn",it.kn]],options:os.map(x=>opt(x.tr,x.tr)),ans:it.tr,exp:`<b>${it.kn}</b> says “${it.tr}”`,expVoice:[["en",EN_LINES.letterIs],["kn",it.kn]]};}
+    const os=fill(it,pool,4,x=>x.kn);return{id:it.id,prompt:`Which letter says “<b style="color:var(--gold)">${it.tr}</b>”? <span class="note">(tap 🔊 to hear it)</span>`,voice:[["en",EN_LINES.soundLetter],["kn",it.kn]],options:os.map(x=>opt(x.kn,x.kn,"big")),ans:it.kn,exp:`“${it.tr}” is written <b>${it.kn}</b>`,expVoice:[["kn",it.kn]]};
+  }
+  if(dir===0){const os=fill(it,pool,4,x=>x.en);return{id:it.id,prompt:"What does this word mean?",big:it.kn,bigSmall:it.kn.length>5,sub:it.tr,voice:[["en",EN_LINES.wordMeaning],["kn",it.kn]],options:os.map(x=>opt(x.en,`${it.kind==="word"?x.em+" ":""}${x.en}`)),ans:it.en,exp:`<b class="kn">${it.kn}</b> (${it.tr}) = ${it.en}`,expVoice:[["kn",it.kn],["en",EN_LINES.means],["en",it.en]]};}
+  const os=fill(it,pool,4,x=>x.kn);return{id:it.id,prompt:`Which is the Kannada word for “<b style="color:var(--gold)">${it.kind==="word"?it.em+" ":""}${it.en}</b>”?`,voice:[["en",EN_LINES.meaningWord],["en",it.en]],options:os.map(x=>knOpt(x.kn,x.tr)),ans:it.kn,exp:`${it.en} = <b class="kn">${it.kn}</b> (${it.tr})`,expVoice:[["kn",it.kn],["en",EN_LINES.means],["en",it.en]]};
+}
+/* Quick 5: due and weak learned items first; mixed practice if he hasn't learned enough yet */
+Q.quick=function(){
+  const learned=TEACH.all.filter(x=>srsGet(x.id));
+  if(learned.length<6)return Q[pick(TOPICS.mixed.g)]();
+  const ws=learned.map(x=>(isDue(x.id)?3:1)*(isWeak(x.id)?2:1)*weight(x.id));
+  let r=Math.random()*ws.reduce((a,b)=>a+b,0),it=learned[0];for(let i=0;i<learned.length;i++){r-=ws[i];if(r<=0){it=learned[i];break;}}
+  const q=itemQ(it,Math.random()<.5?0:1);q.srs=true;return q;
+};
+TOPICS.quick={n:"⚡ Quick 5",d:"Your words, due ones first",g:["quick"]};
+
+/* English voice for the existing question types */
+const _Q={...Q};
+const withVoice=(k,fn)=>(...a)=>{const q=fn(...a);if(!q.voice){const kn=q.say?q.say[0]:null;q.voice=[["en",EN_LINES[k]],...(kn?[["kn",kn]]:[])];}return q;};
+["letterSound","soundLetter","letterStart","kagunita","wordMeaning","meaningWord","numeral","opposite","plural","gender"].forEach(k=>Q[k]=withVoice(k,_Q[k]));
+Q.bkMean=(L)=>{const q=_Q.bkMean(L);const w=allBW().find(x=>x.id===q.id);q.voice=[["en",EN_LINES.wordMeaning],["kn",q.big]];if(w&&w.en){q.exp+=`<br><span class="en">English: ${w.en}</span>`;q.expVoice=[["kn",w.w],["en",EN_LINES.means],["en",w.en]];}return q;};
+Q.bkWord=(L)=>{const q=_Q.bkWord(L);const w=allBW().find(x=>x.id===q.id);q.voice=[["en",EN_LINES.bkWord]];if(w&&w.en){q.prompt+=`<br><span class="note">English: ${w.en}</span>`;q.voice.push(["en",w.en]);q.exp+=`<br><span class="en">English: ${w.en}</span>`;}return q;};
+Q.bkEx=(L)=>{const q=_Q.bkEx(L);const x=BOOK.flatMap(b=>b.ex).find(e=>e.id===q.id);if(x){q.voice=[["en",x.h],["kn",x.q.replace("____","…")]];q.options=q.options.map(o=>knOpt(o.val,tl(o.val)));q.expVoice=[["en",EN_LINES.answerIs],["kn",x.a]];}return q;};
+Q.bkAuthor=(L)=>{const q=_Q.bkAuthor(L);q.voice=[["en",EN_LINES.bkAuthor]];q.options=q.options.map(o=>knOpt(o.val,tl(o.val)));return q;};
+
+/* every line the app can speak: used to record the ElevenLabs clips */
+function speechList(){
+  const out=new Map();const add=(l,t)=>{if(t&&String(t).trim())out.set(l+"|"+String(t).trim(),[l,String(t).trim()]);};
+  Object.values(EN_LINES).forEach(t=>add("en",t));PRAISE.forEach(t=>add("en",t));OOPS.forEach(t=>add("en",t));
+  LETTERS.forEach(l=>{add("kn",l.ch);add("kn",l.w);});
+  KCONS.forEach(c=>kForms(c).forEach(f=>add("kn",f.k)));
+  WORDS.forEach(w=>{add("kn",w.kn);add("en",w.en);});
+  OPP.forEach(o=>{add("kn",o.a);add("kn",o.b);});PLU.forEach(o=>{add("kn",o.a);add("kn",o.b);});GEN.forEach(o=>{add("kn",o.a);add("kn",o.b);});
+  SENT.forEach(s=>add("kn",s[0].join(" ")));
+  BOOK.forEach(L=>{add("kn",L.kn);add("en",L.about);L.facts.forEach(f=>add("kn",f));L.factsEn.forEach(f=>add("en",f));
+    L.words.forEach(w=>{add("kn",w.w);add("kn",w.m);add("en",w.en);});
+    L.ex.forEach(x=>{add("en",x.h);add("kn",x.q.replace("____","…"));add("kn",x.a);});
+    (L.GADE||[]).forEach(g=>add("kn",g[0]+" "+g[1]));(L.ORDER||[]).forEach(o=>add("kn",o));if(L.by)add("kn",L.by);});
+  return [...out.values()];
+}
+
 function makeQ(topic){
   if(topic&&topic.startsWith("cat-")){const pool=WORDS.filter(w=>w.cat===topic.slice(4));return Q[pick(["wordMeaning","meaningWord"])](pool);}
   if(topic&&topic.startsWith("bk-"))return bookQ(bkL(topic.slice(3)));
@@ -743,15 +902,19 @@ function makeQ(topic){
 }
 function drawQ(el,q,onAnswer,opts){
   opts=opts||{};
-  el.innerHTML=`<div class="qbox"><div class="qprompt kn">${q.prompt}</div>${q.big?`<div class="qbig kn ${q.bigSmall?"small":""}">${q.big}</div>`:""}${q.sub?`<div class="note">${(opts.hideTr?"":q.sub)}</div>`:""}${q.say?`<button class="qsay">🔊 Hear</button>`:""}<div class="opts">${q.options.map((o,i)=>`<button class="opt kn ${o.cls}" data-i="${i}">${o.html}</button>`).join("")}</div><div class="explain kn"></div></div>`;
-  if(q.say){el.querySelector(".qsay").onclick=()=>say(q.say[0],q.say[1]);if(!opts.noAuto)setTimeout(()=>say(q.say[0],q.say[1]),250);}
+  const voice=q.voice||(q.say?[["kn",q.say[0]]]:null);
+  el.innerHTML=`<div class="qbox"><div class="qprompt kn">${q.prompt}</div>${q.big?`<div class="qbig kn ${q.bigSmall?"small":""}">${q.big}</div>`:""}${q.sub?`<div class="note">${(opts.hideTr?"":q.sub)}</div>`:""}${voice?`<button class="qsay">🔊 Read it to me</button>`:""}<div class="opts">${q.options.map((o,i)=>`<button class="opt kn ${o.cls}" data-i="${i}">${o.html}</button>`).join("")}</div><div class="explain kn"></div></div>`;
+  if(voice){el.querySelector(".qsay").onclick=()=>speak(voice);if(!opts.noAuto)setTimeout(()=>speak(voice),250);}
   let done=false;
   el.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
     if(done)return;done=true;const o=q.options[+b.dataset.i];const ok=o.val===q.ans;
     if(!opts.silent){b.classList.add(ok?"right":"wrong");if(!ok)el.querySelectorAll(".opt").forEach(x=>{if(q.options[+x.dataset.i].val===q.ans)x.classList.add("right");});
-      el.querySelector(".explain").innerHTML=(ok?"✅ ":"❌ ")+q.exp;if(q.sayAfter)say(q.sayAfter[0],q.sayAfter[1]);}
-    else b.classList.add("right");
-    record(q.id,ok);
+      el.querySelector(".explain").innerHTML=(ok?"✅ ":"❌ ")+q.exp+(q.expVoice||q.sayAfter?` <button class="mini" id="expSay">🔊</button>`:"");
+      const ev=q.expVoice||(q.sayAfter?[["kn",q.sayAfter[0]]]:[]);
+      speak(ok?[["en",pick(PRAISE)],...ev]:[["en",pick(OOPS)],["en",EN_LINES.answerIs],...(ev.length?ev:[["kn",q.ans]])]);
+      const es=el.querySelector("#expSay");if(es)es.onclick=()=>speak(ev);}
+    else{b.classList.add("right");stopVoice();}
+    record(q.id,ok);if(q.srs&&isDue(q.id))srsAnswer(q.id,ok);
     if(ok){S.combo++;if(S.combo>=3)badge("hat");if(S.combo>=10)badge("ten");}else S.combo=0;save();
     onAnswer(ok,o);
   });
@@ -837,20 +1000,20 @@ function showLesson(L){
   $("title").textContent="📖 ಪಾಠ "+L.n;
   let h=`<div class="panel"><div style="font-size:64px">${L.em}</div><div style="flex:1;min-width:200px"><small class="note">ಪಾಠ ${L.n} · ${L.t}${L.by?" · "+L.by:""}</small><h2 class="kn" style="margin:4px 0">${L.kn}</h2><div class="note">${tl(L.kn)} · ${L.en}</div></div><button class="pbtn alt" id="bkSay">🔊</button></div>
   <div class="row"><button class="pbtn gold" data-go="shoot:bk-${L.n}">⚽ Lesson shootout</button><button class="pbtn" id="bkTest">📝 Lesson test (10)</button><button class="pbtn alt" id="bkBack">⬅ All lessons</button></div>
-  <h3 class="sec">📘 What is this lesson about?</h3><div class="infobox">${L.about}</div>
-  <h3 class="sec kn">⭐ ನೆನಪಿಡಿ · Remember for the exam</h3><div class="infobox kn"><ul class="facts">${L.facts.map((f,i)=>`<li data-i="${i}">${f} <span class="spk">🔊</span></li>`).join("")}</ul></div>
+  <h3 class="sec">📘 What is this lesson about?</h3><div class="infobox">${L.about} <button class="mini" id="bkAbout">🔊</button></div>
+  <h3 class="sec kn">⭐ ನೆನಪಿಡಿ · Remember for the exam</h3><div class="infobox kn"><ul class="facts">${L.facts.map((f,i)=>`<li data-i="${i}">${f} <span class="spk">🔊</span>${L.factsEn[i]?`<br><span class="en">${L.factsEn[i]}</span>`:""}</li>`).join("")}</ul></div>
   <h3 class="sec kn">🃏 ಅರ್ಥ ತಿಳಿಯಿರಿ · Word meanings <small class="note">(tap a card to flip)</small></h3>
-  <div class="fgrid">${L.words.map((w,i)=>`<button class="fcard kn" data-i="${i}"><span class="fw">${w.w}</span><span class="ft">${tl(w.w)}</span><span class="fm">${w.m}</span></button>`).join("")}</div>`;
+  <div class="fgrid">${L.words.map((w,i)=>`<button class="fcard kn" data-i="${i}"><span class="fw">${w.w}</span><span class="ft">${tl(w.w)}</span><span class="fm">${w.m}${w.en?`<br><b style="font-family:inherit">${w.en}</b>`:""}</span></button>`).join("")}</div>`;
   if(L.ORDER)h+=`<h3 class="sec kn">✉️ ರಜಾ ಪತ್ರ ಕಟ್ಟಿ · Build the leave letter</h3><p class="note">Tap the parts in the correct order, top to bottom.</p><div id="ordOut" class="ordOut kn"></div><div id="ordTiles" class="tiles kn"></div>`;
   if(L.GADE)h+=`<h3 class="sec kn">💬 ಗಾದೆಗಳು · Proverbs</h3><div class="infobox kn"><ul class="facts">${L.GADE.map((g,i)=>`<li data-g="${i}"><b>${g[0]} ${g[1]}</b> <span class="spk">🔊</span><br><small class="note">${g[2]}</small></li>`).join("")}</ul></div>`;
   if(L.ex.length)h+=`<h3 class="sec kn">📝 ಅಭ್ಯಾಸ · Book questions <small class="note">(think first, then tap to see the answer)</small></h3><div class="qa kn">${L.ex.filter(x=>!x.id.includes(":g")).map(x=>`<button class="qaItem"><span>${x.q}</span><b>✅ ${x.a}</b></button>`).join("")}</div>`;
   h+=`<p class="note" style="margin-top:18px">Read the full lesson in the textbook first — this app helps you practise and remember it.</p>`;
   v.innerHTML=h;
-  $("bkSay").onclick=()=>say(L.kn,tl(L.kn));$("bkBack").onclick=()=>{$("title").textContent=TITLES.book;renderBook();};
+  $("bkSay").onclick=()=>say(L.kn,tl(L.kn));$("bkAbout").onclick=()=>speak([["en",L.about]]);$("bkBack").onclick=()=>{$("title").textContent=TITLES.book;renderBook();};
   $("bkTest").onclick=()=>{go("exam");startExam(Array.from({length:10},()=>()=>bookQ(L)),"lesson",L);};
-  v.querySelectorAll(".facts li[data-i]").forEach(li=>li.onclick=()=>say(L.facts[+li.dataset.i]));
+  v.querySelectorAll(".facts li[data-i]").forEach(li=>li.onclick=()=>{const i=+li.dataset.i;speak([["kn",L.facts[i]],["en",L.factsEn[i]]]);});
   v.querySelectorAll(".facts li[data-g]").forEach(li=>li.onclick=()=>{const g=L.GADE[+li.dataset.g];say(g[0]+" "+g[1]);});
-  v.querySelectorAll(".fcard").forEach(c=>c.onclick=()=>{const w=L.words[+c.dataset.i];c.classList.toggle("flip");say(c.classList.contains("flip")?w.m:w.w,tl(w.w));});
+  v.querySelectorAll(".fcard").forEach(c=>c.onclick=()=>{const w=L.words[+c.dataset.i];c.classList.toggle("flip");speak(c.classList.contains("flip")?[["kn",w.w],["en",EN_LINES.means],["en",w.en]]:[["kn",w.w]]);});
   v.querySelectorAll(".qaItem").forEach(b=>b.onclick=()=>b.classList.toggle("show"));
   if(L.ORDER)initOrder(L);
 }
@@ -862,6 +1025,85 @@ function initOrder(L){
       if(i===done.length){done.push(i);if(done.length===L.ORDER.length){addXP(20);confetti();toast("Perfect letter! +20 XP ✉️");record("B:12:order",true);}draw();}
       else{b.classList.add("shake");toast("Not yet! What comes next?");setTimeout(()=>b.classList.remove("shake"),400);}});};
   draw();
+}
+
+
+/* ================= LEARN WITH COACH ================= */
+let LS={};
+function dueItems(){return TEACH.all.filter(x=>isDue(x.id));}
+function renderLearn(){
+  S.set=S.set||{en:true};S.track=S.track||"mix";
+  const due=dueItems().length,learned=Object.keys(S.srs||{}).length,doneToday=S.learnDay===today();
+  $("learnBox").innerHTML=`<div class="result" style="padding-top:6px">
+    <div class="huge">🧑‍🏫</div><h2>Learn with Coach</h2>
+    <p>About 10 minutes: <b>learn 5 new things</b>, a <b>quick quiz</b>, then <b>review</b> old words.<br><span class="note">Words come back after 1, 2, 4, 7, 14 and 30 days, so they stay in long-term memory.</span></p>
+    ${doneToday?`<p class="okmsg">✅ Today's session is done! You can do another one for extra XP.</p>`:""}
+    <div class="stats" style="max-width:560px;margin:14px auto"><div class="stat"><b>${learned}</b>things learned</div><div class="stat"><b>${due}</b>reviews due today</div></div>
+    <p class="note" style="margin-bottom:6px">What should Coach teach?</p>
+    <div class="row" style="justify-content:center" id="trackPick">${Object.entries(TRACKS).map(([k,t])=>`<button class="tab ${k===S.track?"on":""}" data-k="${k}">${t.n}<br><small style="font-weight:400">${t.d}</small></button>`).join("")}</div>
+    <div class="row" style="justify-content:center;margin-top:16px"><button class="pbtn gold" id="learnGo">▶ Start session</button></div></div>`;
+  $("trackPick").querySelectorAll(".tab").forEach(b=>b.onclick=()=>{S.track=b.dataset.k;save();renderLearn();});
+  $("learnGo").onclick=startLearn;
+}
+function startLearn(){
+  const fresh=nextNew(S.track,5);
+  const reviews=shuffle(dueItems().filter(x=>!fresh.includes(x))).slice(0,10);
+  LS={fresh,reviews,ti:0,queue:[],qi:0,right:0,total:0,firstTry:{},missed:[]};
+  if(!fresh.length&&!reviews.length){$("learnBox").innerHTML=`<div class="result"><div class="huge">🏆</div><h2>You've learned everything in this track!</h2><p>Pick another track, or play the Final Match.</p><button class="pbtn gold" onclick="renderLearn()">Back</button></div>`;return;}
+  if(fresh.length)teachCard();else{speak([["en",EN_LINES.noneDue]]);buildQuiz();}
+}
+function teachCard(){
+  const it=LS.fresh[LS.ti],n=LS.fresh.length;
+  const isL=it.kind==="letter";
+  $("learnBox").innerHTML=`<div class="prog"><i style="width:${LS.ti/n*40}%"></i></div>
+   <p class="note" style="text-align:center">New ${isL?"letter":"word"} ${LS.ti+1} of ${n}${it.lesson?" · from textbook lesson "+it.lesson:""}</p>
+   <div class="teach">
+     <div class="temoji">${it.em&&!isL?it.em:""}</div>
+     <div class="tbig kn">${it.kn}</div>
+     <div class="ttr">${isL?"says “"+it.tr+"”":it.tr}</div>
+     <div class="ten">${isL?(it.exKn?`${it.exEm||""} as in <b class="kn">${it.exKn}</b> (${it.exEn})`:""):"= "+it.en}</div>
+     ${it.knm?`<div class="note kn">ಅರ್ಥ: ${it.knm}</div>`:""}
+     <div class="sayit">🗣️ Now YOU say it out loud, 3 times!</div>
+   </div>
+   <div class="row" style="justify-content:center"><button class="pbtn alt" id="tcHear">🔊 Hear again</button>${isL?`<button class="pbtn alt" id="tcTrace">✍️ Trace it</button>`:""}<button class="pbtn gold" id="tGo">I've got it ➜</button></div>`;
+  const v=isL?[["en",EN_LINES.teachLetter],["kn",it.kn],["en",EN_LINES.letterIs],["kn",it.kn],["en",EN_LINES.sayIt]]
+             :[["en",EN_LINES.teachWord],["kn",it.kn],["en",EN_LINES.means],["en",it.en],["kn",it.kn],["en",EN_LINES.sayIt]];
+  speak(v);
+  $("tcHear").onclick=()=>speak(isL?[["kn",it.kn]]:[["kn",it.kn],["en",EN_LINES.means],["en",it.en]]);
+  if(isL)$("tcTrace").onclick=()=>{toast("Trace it, then tap ← Home and Learn to continue");go("trace",it.kn);};
+  $("tGo").onclick=()=>{srsLearn(it.id);save();LS.ti++;if(LS.ti<n)teachCard();else{speak([["en",EN_LINES.quiz]]);buildQuiz();}};
+}
+function buildQuiz(){
+  const q=[];LS.fresh.forEach(it=>{q.push([it,0]);q.push([it,1]);});LS.reviews.forEach(it=>q.push([it,Math.random()<.5?0:1]));
+  /* new items: both directions, spread apart */
+  LS.queue=shuffle(q);LS.qi=0;nextLearnQ();
+}
+function nextLearnQ(){
+  if(LS.qi>=LS.queue.length)return endLearn();
+  const [it,dir]=LS.queue[LS.qi],n=LS.queue.length;const q=itemQ(it,dir);
+  $("learnBox").innerHTML=`<div class="prog"><i style="width:${40+LS.qi/n*60}%"></i></div><p class="note" style="text-align:center">${LS.fresh.includes(it)?"🆕 New":"🔁 Review"} · question ${LS.qi+1} of ${n}</p><div id="learnQ"></div>`;
+  drawQ($("learnQ"),q,ok=>{
+    LS.total++;if(ok)LS.right++;
+    if(!(it.id in LS.firstTry)){LS.firstTry[it.id]=ok;if(!LS.fresh.includes(it))srsAnswer(it.id,ok);}else if(!ok)LS.firstTry[it.id]=false;
+    if(!ok){LS.queue.push([it,dir]);if(!LS.missed.includes(it))LS.missed.push(it);} /* ask again at the end */
+    if(ok)addXP(5);save();
+    const b=document.createElement("button");b.className="pbtn gold";b.style.marginTop="12px";b.textContent="Next ➡️";b.onclick=()=>{LS.qi++;nextLearnQ();};
+    $("learnQ").querySelector(".qbox").appendChild(b);
+  });
+}
+function endLearn(){
+  LS.fresh.forEach(it=>{if(LS.firstTry[it.id]===false){const s=srsGet(it.id);s.b=0;s.d=today()+1;}});
+  const first=Object.values(LS.firstTry),pc=first.length?first.filter(Boolean).length/first.length:1;
+  S.learnDay=today();S.sessions=(S.sessions||0)+1;addXP(20);if(S.sessions>=5)badge("coach5");save();if(pc>=.8)confetti();
+  const stars=pc>=.9?"⭐⭐⭐":pc>=.7?"⭐⭐":"⭐";
+  speak([["en",EN_LINES.done]]);
+  $("learnBox").innerHTML=`<div class="result"><div class="huge">${stars}</div><h2>Session complete!</h2>
+   <p>First-try score: <b>${Math.round(pc*100)}%</b> · +20 bonus XP</p>
+   ${LS.fresh.length?`<h3>New today</h3><div class="wgrid kn" style="max-width:640px;margin:0 auto">${LS.fresh.map(it=>`<div class="wcard"><div class="k">${it.kn}</div><div class="t">${it.tr}</div><div class="en">${it.kind==="letter"?"letter":it.en}</div></div>`).join("")}</div>`:""}
+   ${LS.missed.length?`<p class="note" style="margin-top:12px">Coach will bring back ${LS.missed.length} tricky one${LS.missed.length>1?"s":""} tomorrow.</p>`:""}
+   <p class="note">Come back tomorrow: reviews keep the words in your memory! 🔥</p>
+   <div class="row" style="justify-content:center"><button class="pbtn gold" id="lQuick">⚡ Quick 5</button><button class="pbtn alt" id="lHome">🏠 Home</button></div></div>`;
+  $("lQuick").onclick=()=>go("shoot","quick");$("lHome").onclick=()=>go("home");
 }
 
 /* ================= MEMORY ================= */
@@ -978,7 +1220,9 @@ function renderCoach(){
   const mastered=pre=>Object.entries(S.items).filter(([k,v])=>k.startsWith(pre)&&v.s>=3).length;
   const tot=Object.values(S.items).reduce((a,v)=>({c:a.c+v.c,w:a.w+v.w}),{c:0,w:0});
   const acc=tot.c+tot.w?Math.round(tot.c/(tot.c+tot.w)*100)+"%":"—";
-  $("coachStats").innerHTML=[["Letters mastered",mastered("L:")+" / 49"],["Words mastered",mastered("W:")+" / "+WORDS.length],["Kagunita forms mastered",mastered("K:")],["Grammar items mastered",mastered("O:")+mastered("P:")+mastered("G:")+" / "+(OPP.length+PLU.length+GEN.length)],["Textbook items mastered",mastered("B:")+" / "+BOOK.reduce((a,L)=>a+L.words.length+L.ex.length,0)],["Best Textbook test",S.bestBook==null?"—":S.bestBook+" / 20"],["Overall accuracy",acc],["Questions answered",tot.c+tot.w],["Best Final Match",S.bestExam==null?"—":S.bestExam+" / 20"],["Daily streak","🔥 "+S.streak+" days"]].map(s=>`<div class="stat"><b>${s[1]}</b>${s[0]}</div>`).join("");
+  S.set=S.set||{en:true};$("setEn").checked=S.set.en!==false;$("setEn").onchange=e=>{S.set.en=e.target.checked;save();};
+  $("voiceInfo").textContent=VO.idx?"🎙️ Natural recorded voice is ON ("+Object.keys(VO.idx.map).length+" clips).":"🎙️ Using this tablet's own voice. (Natural recorded voices are added when the audio pack is installed.)";
+  $("coachStats").innerHTML=[["Things learned with Coach",Object.keys(S.srs||{}).length],["Coach sessions",S.sessions||0],["Reviews due today",dueItems().length],["Letters mastered",mastered("L:")+" / 49"],["Words mastered",mastered("W:")+" / "+WORDS.length],["Kagunita forms mastered",mastered("K:")],["Grammar items mastered",mastered("O:")+mastered("P:")+mastered("G:")+" / "+(OPP.length+PLU.length+GEN.length)],["Textbook items mastered",mastered("B:")+" / "+BOOK.reduce((a,L)=>a+L.words.length+L.ex.length,0)],["Best Textbook test",S.bestBook==null?"—":S.bestBook+" / 20"],["Overall accuracy",acc],["Questions answered",tot.c+tot.w],["Best Final Match",S.bestExam==null?"—":S.bestExam+" / 20"],["Daily streak","🔥 "+S.streak+" days"]].map(s=>`<div class="stat"><b>${s[1]}</b>${s[0]}</div>`).join("");
   const label=id=>{const [p,...r]=id.split(":");const k=r[r.length-1];
     if(p==="L"){const l=LETTERS.find(x=>x.ch===k);return[k,l?l.tr:""];}
     if(p==="W"){const w=WORDS.find(x=>x.id===id);return w?[w.kn,w.tr+" · "+w.en]:[k,""];}
@@ -996,6 +1240,7 @@ $("cNo").onclick=()=>$("confirmModal").classList.add("hidden");
 $("cYes").onclick=()=>{const n=S.name,a=S.av;S={name:n,av:a,xp:0,items:{},badges:[],seen:[],combo:0,built:0,day:"",streak:0,bestExam:null};save();$("confirmModal").classList.add("hidden");go("home");};
 
 go("home");
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
 </html>
