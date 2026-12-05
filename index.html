@@ -38,6 +38,7 @@ main{max-width:1000px;margin:0 auto;padding:16px 16px 80px}
   <h1 id="title">⚽ Kannada Kicks</h1>
   <span class="streak" id="streakChip">🔥 0</span>
   <span class="xpchip" id="xpChip">⭐ 0 XP</span>
+  <button class="parentBtn" data-go="coach" title="Parent corner" aria-label="Parent corner">📊</button>
 </header>
 
 <main>
@@ -63,6 +64,21 @@ main{max-width:1000px;margin:0 auto;padding:16px 16px 80px}
 .badge{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:6px 12px;font-size:15px;opacity:.35}
 .badge.on{opacity:1;border-color:var(--gold)}
 .sec{font-size:20px;margin:22px 0 4px}
+.parentBtn{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:4px 10px;font-size:20px;margin-left:6px}
+.today{display:flex;align-items:center;gap:18px;width:100%;margin-top:18px;padding:22px;border-radius:var(--r);border:3px solid var(--gold);background:linear-gradient(135deg,#a25a00,#e08a1a);text-align:left;animation:pulse 2.4s ease-in-out infinite}
+.today .ic{font-size:64px;line-height:1}.today .ic .pic{width:96px;height:96px;border-radius:50%}
+.today b{font-size:30px;display:block}.today small{font-size:17px;color:#fff1d6}
+.today.done{animation:none;border-color:var(--pitch)}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+.today,.tiles3{grid-column:1/-1}
+.tiles3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+.tile{color:#fff;border-radius:var(--r);padding:18px 8px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:2px solid var(--line);font-size:20px;font-weight:700}
+.tile .ic{font-size:52px;line-height:1}.tile .ic .pic{width:72px;height:72px}
+.tile small{font-weight:400;font-size:14px;opacity:.85}
+.tile.t1{background:linear-gradient(135deg,#0f6a4a,#1d8a5a)}.tile.t2{background:linear-gradient(135deg,#1a4fa2,#3a7ae0)}.tile.t3{background:linear-gradient(135deg,#3b2a8a,#7a2a8a)}
+.tile:active,.today:active{transform:scale(.97)}
+.tile{min-width:0;overflow:hidden}
+@media (max-width:520px){.tiles3{gap:8px}.tile{min-height:110px;font-size:15px;padding:12px 4px}.tile .ic{font-size:36px}.tile .ic .pic{width:48px;height:48px}.tile small{font-size:12px}.today{padding:16px;gap:12px}.today b{font-size:22px}.today .ic .pic{width:64px;height:64px}.edit{font-size:0;padding:6px 10px}.edit::first-letter{font-size:16px}.hero h2{font-size:20px;padding-right:36px}}
 </style>
 <section id="s-home">
   <div class="hero">
@@ -76,7 +92,7 @@ main{max-width:1000px;margin:0 auto;padding:16px 16px 80px}
     </div>
   </div>
   <div class="grid" id="missionGrid"></div>
-  <h3 class="sec">🏅 Trophy cabinet</h3>
+  <h3 class="sec" id="trophyHead">🏅 Trophy cabinet</h3>
   <div class="badges" id="badgeRow"></div>
 </section>
 
@@ -142,6 +158,7 @@ main{max-width:1000px;margin:0 auto;padding:16px 16px 80px}
 .wcard.m{border-color:var(--pitch)}
 .catchips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 </style>
+<section id="s-games" class="hidden"><div class="grid" id="gamesGrid"></div></section>
 <section id="s-words" class="hidden">
   <div class="catchips" id="catChips"></div>
   <div class="wgrid" id="wordGrid"></div>
@@ -450,17 +467,18 @@ let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.remove("
 function confetti(){const em=["⚽","⭐","🏆","🎉","✨"];for(let i=0;i<18;i++){const d=document.createElement("div");d.className="confetti";d.textContent=pick(em);d.style.left=Math.random()*100+"vw";d.style.animationDelay=Math.random()*.6+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),2600);}}
 
 /* ================= NAV ================= */
-const SCREENS=["home","learn","book","letters","kagunita","words","trace","shoot","exam","memory","builder","grammar","coach"];
-const TITLES={home:"⚽ Kannada Kicks",learn:"🧑‍🏫 Learn with Coach",book:"📖 My Textbook",letters:"🔤 Akshara Academy",kagunita:"🧩 Kagunita Lab",words:"📚 Word Vault",trace:"✍️ Trace Training",shoot:"⚽ Penalty Shootout",exam:"🏆 Final Match",memory:"🃏 Memory Match",builder:"🧱 Sentence Builder",grammar:"💪 Grammar Gym",coach:"📊 Coach's Corner"};
-let CUR="home";
+const SCREENS=["home","games","learn","book","letters","kagunita","words","trace","shoot","exam","memory","builder","grammar","coach"];
+const TITLES={home:"⚽ Kannada Kicks",games:"🎮 Games",learn:"🧑‍🏫 Learn with Coach",book:"📖 My Textbook",letters:"🔤 Akshara Academy",kagunita:"🧩 Kagunita Lab",words:"📚 Word Vault",trace:"✍️ Trace Training",shoot:"⚽ Penalty Shootout",exam:"🏆 Final Match",memory:"🃏 Memory Match",builder:"🧱 Sentence Builder",grammar:"💪 Grammar Gym",coach:"📊 Coach's Corner"};
+let CUR="home",BACKTO="home";
 function go(name,arg){
+  if(name==="home"||name==="games")BACKTO="home";else if(CUR==="games")BACKTO="games";
   CUR=name;
   SCREENS.forEach(s=>$("s-"+s).classList.toggle("hidden",s!==name));
   $("backBtn").classList.toggle("hidden",name==="home");$("title").textContent=TITLES[name];
   window.scrollTo(0,0);stopVoice();
-  ({home:renderHome,learn:renderLearn,book:()=>renderBook(arg),letters:renderLetters,kagunita:renderKag,words:renderWords,trace:()=>initTrace(arg),shoot:()=>initShoot(arg),exam:initExam,memory:()=>initMemory(arg),builder:initBuilder,grammar:renderGrammar,coach:renderCoach})[name]();
+  ({home:renderHome,games:renderGames,learn:renderLearn,book:()=>renderBook(arg),letters:renderLetters,kagunita:renderKag,words:renderWords,trace:()=>initTrace(arg),shoot:()=>initShoot(arg),exam:initExam,memory:()=>initMemory(arg),builder:initBuilder,grammar:renderGrammar,coach:renderCoach})[name]();
 }
-$("backBtn").onclick=()=>{WEAK=false;go("home");};
+$("backBtn").onclick=()=>{WEAK=false;go(CUR==="games"?"home":BACKTO);};
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(!g)return;const [n,a]=g.dataset.go.split(":");go(n,a);});
 function renderTop(){$("xpChip").textContent="⭐ "+S.xp+" XP";$("streakChip").textContent="🔥 "+S.streak;}
 
@@ -472,18 +490,25 @@ function renderHome(){
   const {r,n}=rankOf(S.xp);$("hRank").textContent=r[1];
   $("hBar").style.width=n?Math.round((S.xp-r[0])/(n[0]-r[0])*100)+"%":"100%";
   $("hNext").textContent=n?(n[0]-S.xp)+" XP to "+n[1]:"Top rank reached!";
-  const weakN=Object.keys(S.items).filter(isWeak).length;
-  let h=`<button class="mcard big" data-go="exam"><span class="ic">🏆</span><span><b>The Final Match</b><br><small style="color:#e9dcff">20-question test practice${S.bestExam!=null?" · Best: "+S.bestExam+"/20":""}</small></span></button>`;
   const due=dueItems().length,doneT=S.learnDay===today();
-  h=`<button class="mcard learn" data-go="learn"><span class="ic">🧑‍🏫</span><span><b>Learn with Coach</b> ${doneT?"✅":""}<br><small style="color:#fff1d6">${doneT?"Done today! Extra session = extra XP":"10 min a day · 5 new things"+(due?" + "+due+" reviews due":"")}</small></span></button>`
-   +`<button class="mcard quick" data-go="shoot:quick"><span class="ic">⚡</span><span><b>Quick 5</b><br><small style="color:#dbe8ff">2-minute test on your words</small></span></button>`+h;
-  h+=`<button class="mcard book" data-go="book"><span class="ic">📖</span><span><b>My Textbook · ಕಲಿ ಕನ್ನಡ ೪</b><br><small style="color:#d6ffe9">16 school lessons: meanings, facts, book questions</small></span></button>`;
-  if(weakN)h+=`<button class="mcard weak" id="weakBtn"><span class="ic">🎯</span><span><b>Weak Spot Drill</b><br><small style="color:#ffe1d1">${weakN} items need practice. Fix them now!</small></span></button>`;
-  h+=MISSIONS.map(m=>`<button class="mcard" data-go="${m[0]}"><span class="ic">${m[1]}</span><b>${m[2]}</b><small>${m[3]}</small></button>`).join("");
+  let h=`<button class="today ${doneT?"done":""}" data-go="learn"><span class="ic">${pic("M:coach","🧑‍🏫")}</span><span><b>${doneT?"✅ Training done!":"⚽ Today's Training"}</b><small>${doneT?"Great work! Play a game, or train again for extra XP":"10 minutes with Coach · 5 new things"+(due?" + "+due+" reviews":"")}</small></span></button>
+  <div class="tiles3">
+    <button class="tile t1" data-go="book"><span class="ic">📖</span>Textbook<small>16 lessons</small></button>
+    <button class="tile t2" data-go="games"><span class="ic">🎮</span>Games<small>9 games</small></button>
+    <button class="tile t3" data-go="exam"><span class="ic">🏆</span>Big Test<small>${S.bestExam!=null?"Best "+S.bestExam+"/20":"20 questions"}</small></button>
+  </div>`;
   $("missionGrid").innerHTML=h;
-  if(weakN)$("weakBtn").onclick=()=>{WEAK=true;go("shoot","mixed");};
-  $("badgeRow").innerHTML=BADGES.map(b=>`<span class="badge ${S.badges.includes(b[0])?"on":""}">${b[1]}</span>`).join("");
+  const got=BADGES.filter(b=>S.badges.includes(b[0]));$("trophyHead").textContent=`🏅 My trophies (${got.length} of ${BADGES.length})`;
+  $("badgeRow").innerHTML=got.length?got.map(b=>`<span class="badge on">${b[1]}</span>`).join(""):`<span class="note">Finish Today's Training to win your first trophy!</span>`;
   if(!S.name)openHero();
+}
+function renderGames(){
+  renderTop();const weakN=Object.keys(S.items).filter(isWeak).length;
+  let h=`<button class="mcard quick" data-go="shoot:quick"><span class="ic">⚡</span><span><b>Quick 5</b><br><small style="color:#dbe8ff">2-minute test on your words</small></span></button>`;
+  if(weakN)h+=`<button class="mcard weak" id="weakBtn"><span class="ic">🎯</span><span><b>Weak Spot Drill</b><br><small style="color:#ffe1d1">${weakN} items need practice. Fix them now!</small></span></button>`;
+  h+=MISSIONS.filter(m=>m[0]!=="coach").map(m=>`<button class="mcard" data-go="${m[0]}"><span class="ic">${m[1]}</span><b>${m[2]}</b><small>${m[3]}</small></button>`).join("");
+  $("gamesGrid").innerHTML=h;
+  if(weakN)$("weakBtn").onclick=()=>{WEAK=true;go("shoot","mixed");};
 }
 function openHero(){
   $("heroModal").classList.remove("hidden");$("heroName").value=S.name||"";let sel=S.av||0;
