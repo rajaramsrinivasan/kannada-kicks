@@ -853,7 +853,7 @@ async function speak(parts){
   let first=true;
   for(const [lang,text] of parts){
     if(tok!==VO.tok||!text)return;
-    if(!first)await new Promise(r=>setTimeout(r,280));first=false;if(tok!==VO.tok)return;if(lang==="en"&&S.set&&S.set.en===false)continue;
+    if(!first)await new Promise(r=>setTimeout(r,60));first=false;if(tok!==VO.tok)return;if(lang==="en"&&S.set&&S.set.en===false)continue;
     const url=await clipURL(lang,text).catch(()=>null);if(tok!==VO.tok)return;
     if(url){await new Promise(res=>{const a=new Audio(url);VO.cur=a;a.onended=res;a.onerror=res;a.play().catch(res);});}
     else{const ok=await ttsSay(lang,text);if(!ok&&lang==="kn")toast("🔊 "+tl(text)+(warned?"":"  (no Kannada voice on this device)")),warned=true;}
