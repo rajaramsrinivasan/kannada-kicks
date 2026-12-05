@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Draw the Kannada Kicks pictures with OpenAI. Runs inside the "Draw pictures" GitHub Action.
   OPENAI_API_KEY  repo secret (never printed)
-  MODEL           default gpt-image-1
+  MODEL           default gpt-image-1-mini
   QUALITY         low | medium | high (default medium)
   LIMIT           draw only N new pictures (a mixed sample, for a test run); 0 = all
 Pictures already drawn are kept, so re-running only draws new or changed ones.
@@ -15,7 +15,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ITEMS = json.load(open(os.path.join(ROOT, "tools", "image_list.json"), encoding="utf-8"))
 OUT = os.path.join(ROOT, "img")
 KEY = os.environ.get("OPENAI_API_KEY", "").strip()
-MODEL = os.environ.get("MODEL", "").strip() or "gpt-image-1"
+MODEL = os.environ.get("MODEL", "").strip() or "gpt-image-1-mini"
 QUALITY = os.environ.get("QUALITY", "").strip() or "medium"
 LIMIT = int(os.environ.get("LIMIT", "0") or 0)
 
