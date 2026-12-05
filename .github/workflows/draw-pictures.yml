@@ -10,7 +10,7 @@ on:
       quality:
         description: "Picture quality: low, medium or high"
         required: false
-        default: "low"
+        default: "medium"
       model:
         description: "OpenAI image model"
         required: false

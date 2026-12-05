@@ -31,7 +31,7 @@ The app shows a cartoon picture for each textbook word, everyday word and letter
 3. Open **Actions > Draw pictures (OpenAI) > Run workflow** and keep **limit = 10** for a test run.
 4. Check the pictures in the app. If you like them, run it again with **limit = 0** to draw the rest (about 320 pictures).
 
-Default model is gpt-image-2.5-flare at low quality (the pictures are shown small, so low looks fine). It is a one-time cost of a few dollars. Pictures that are already drawn are never redrawn.
+Default model is gpt-image-2.5-flare at medium quality. It is a one-time cost of a few dollars. Pictures that are already drawn are never redrawn.
 
 If the run says your organisation must be verified, open platform.openai.com > Settings > Organization > General and verify it, then run again.
 

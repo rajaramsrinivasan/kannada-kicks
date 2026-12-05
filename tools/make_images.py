@@ -2,7 +2,7 @@
 """Draw the Kannada Kicks pictures with OpenAI. Runs inside the "Draw pictures" GitHub Action.
   OPENAI_API_KEY  repo secret (never printed)
   MODEL           default gpt-image-2.5-flare
-  QUALITY         low | medium | high (default low)
+  QUALITY         low | medium | high (default medium)
   LIMIT           draw only N new pictures (a mixed sample, for a test run); 0 = all
 Pictures already drawn are kept, so re-running only draws new or changed ones.
 Output: img/<hash>.webp (384 px) and img/index.json (which the app reads).
@@ -16,7 +16,7 @@ ITEMS = json.load(open(os.path.join(ROOT, "tools", "image_list.json"), encoding=
 OUT = os.path.join(ROOT, "img")
 KEY = os.environ.get("OPENAI_API_KEY", "").strip()
 MODEL = os.environ.get("MODEL", "").strip() or "gpt-image-2.5-flare"
-QUALITY = os.environ.get("QUALITY", "").strip() or "low"
+QUALITY = os.environ.get("QUALITY", "").strip() or "medium"
 LIMIT = int(os.environ.get("LIMIT", "0") or 0)
 
 if not KEY:
