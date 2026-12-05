@@ -541,11 +541,11 @@ function opt(val,html,cls){return{val,html,cls:cls||""};}
 function knOpt(kn,tr){return opt(kn,`<span class="kn">${kn}</span><span class="sub">${tr}</span>`);}
 function fill(correct,pool,n,key){const out=[correct];for(const x of shuffle(pool)){if(out.length>=n)break;if(!out.some(o=>key(o)===key(x)))out.push(x);}return shuffle(out);}
 const Q={
- letterSound(){const L=pickW(LETTERS);const os=fill(L,LETTERS,4,x=>x.tr);return{id:L.id,prompt:"How do you say this letter?",big:L.ch,say:[L.ch,L.tr],options:os.map(x=>opt(x.tr,x.tr)),ans:L.tr,exp:`${L.ch} = <b>${L.tr}</b>${L.w?" · "+L.em+" "+L.w+" ("+L.en+")":""}`};},
+ letterSound(){const L=pickW(LETTERS);const os=fill(L,LETTERS,4,x=>x.tr);return{id:L.id,prompt:"How do you say this letter?",big:L.ch,voice:[["en",EN_LINES.letterSound]],expVoice:[["kn",L.ch]],options:os.map(x=>opt(x.tr,x.tr)),ans:L.tr,exp:`${L.ch} = <b>${L.tr}</b>${L.w?" · "+L.em+" "+L.w+" ("+L.en+")":""}`};},
  soundLetter(){const L=pickW(LETTERS);const os=fill(L,LETTERS,4,x=>x.ch);return{id:L.id,prompt:`Which letter says “<b style="color:var(--gold)">${L.tr}</b>”?`,say:[L.ch,L.tr],options:os.map(x=>opt(x.ch,x.ch,"big")),ans:L.ch,exp:`“${L.tr}” is written <b>${L.ch}</b>`};},
  letterStart(){const pool=LETTERS.filter(l=>l.w&&l.w.startsWith(l.ch)&&!(l.ch==="ಅ"));const L=pickW(pool);const others=pool.filter(x=>!x.w.startsWith(L.ch));const os=fill(L,others,4,x=>x.w);return{id:L.id,prompt:`Which word starts with <b class="kn" style="color:var(--gold);font-size:34px">${L.ch}</b> ?`,say:[L.ch,L.tr],options:os.map(x=>opt(x.w,`<span class="kn">${x.em} ${x.w}</span><span class="sub">${x.en}</span>`)),ans:L.w,exp:`${L.em} <b>${L.w}</b> (${L.wtr}) starts with ${L.ch}`};},
  kagunita(){const c=pick(KCONS);const f=kForms(c);const t=pick(f.slice(1,13));const id="K:"+t.k;const os=fill(t,f.slice(0,13),4,x=>x.k);return{id,prompt:`Which letter says “<b style="color:var(--gold)">${t.tr}</b>”?`,say:[t.k,t.tr],options:os.map(x=>opt(x.k,x.k,"big")),ans:t.k,exp:`${c[0]} + ${t.sign} = <b>${t.k}</b> (${t.tr})`};},
- wordMeaning(pool){const W=pickW(pool||WORDS);const os=fill(W,(pool&&pool.length>=4)?pool:WORDS,4,x=>x.en);return{id:W.id,expPic:W.id,prompt:"What does this word mean?",big:W.kn,bigSmall:W.kn.length>5,sub:W.tr,say:[W.kn,W.tr],options:os.map(x=>opt(x.en,`${x.em} ${x.en}`)),ans:W.en,exp:`${W.em} <b class="kn">${W.kn}</b> (${W.tr}) = ${W.en}`};},
+ wordMeaning(pool){const W=pickW(pool||WORDS);const os=fill(W,(pool&&pool.length>=4)?pool:WORDS,4,x=>x.en);return{id:W.id,expPic:W.id,prompt:"What does this word mean?",big:W.kn,bigSmall:W.kn.length>5,sub:W.tr,say:[W.kn,W.tr],expVoice:[["kn",W.kn],["en",EN_LINES.means],["en",W.en]],options:os.map(x=>opt(x.en,`${x.em} ${x.en}`)),ans:W.en,exp:`${W.em} <b class="kn">${W.kn}</b> (${W.tr}) = ${W.en}`};},
  meaningWord(pool){const W=pickW(pool||WORDS);const os=fill(W,(pool&&pool.length>=4)?pool:WORDS,4,x=>x.kn);return{id:W.id,pic:W.id,prompt:`Which is <b style="color:var(--gold)">${W.em} ${W.en}</b> in Kannada?`,options:os.map(x=>knOpt(x.kn,x.tr)),ans:W.kn,exp:`${W.en} = <b class="kn">${W.kn}</b> (${W.tr})`,sayAfter:[W.kn,W.tr]};},
  numeral(){const nums=WORDS.filter(w=>w.cat==="numbers");const W=pickW(nums);const os=fill(W,nums,4,x=>x.kn);return{id:W.id,prompt:"Which word matches this Kannada number?",big:W.num,options:os.map(x=>knOpt(x.kn,x.tr)),ans:W.kn,exp:`${W.num} = <b class="kn">${W.kn}</b> (${W.tr}) = ${W.en}`,sayAfter:[W.kn,W.tr]};},
  opposite(){const O=pickW(OPP);const flip=Math.random()<.5;const q=flip?[O.b,O.btr,O.ben]:[O.a,O.atr,O.aen],a=flip?[O.a,O.atr,O.aen]:[O.b,O.btr,O.ben];const pool=OPP.filter(x=>x!==O).flatMap(x=>[[x.a,x.atr],[x.b,x.btr]]);const os=shuffle([a,...shuffle(pool).slice(0,3)]);return{id:O.id,prompt:"ವಿರುದ್ಧ ಪದ · What is the OPPOSITE of",big:q[0],sub:`${q[1]} · ${q[2]}`,say:[q[0],q[1]],options:os.map(x=>knOpt(x[0],x[1])),ans:a[0],exp:`<b class="kn">${q[0]}</b> (${q[2]}) ↔ <b class="kn">${a[0]}</b> (${a[2]})`};},
@@ -825,8 +825,10 @@ function ttsSay(lang,text){return new Promise(res=>{try{
 function stopVoice(){VO.tok++;try{speechSynthesis.cancel();}catch(e){}if(VO.cur){try{VO.cur.pause();}catch(e){}VO.cur=null;}}
 async function speak(parts){
   stopVoice();const tok=VO.tok;
+  let first=true;
   for(const [lang,text] of parts){
-    if(tok!==VO.tok||!text)return;if(lang==="en"&&S.set&&S.set.en===false)continue;
+    if(tok!==VO.tok||!text)return;
+    if(!first)await new Promise(r=>setTimeout(r,280));first=false;if(tok!==VO.tok)return;if(lang==="en"&&S.set&&S.set.en===false)continue;
     const url=await clipURL(lang,text).catch(()=>null);if(tok!==VO.tok)return;
     if(url){await new Promise(res=>{const a=new Audio(url);VO.cur=a;a.onended=res;a.onerror=res;a.play().catch(res);});}
     else{const ok=await ttsSay(lang,text);if(!ok&&lang==="kn")toast("🔊 "+tl(text)+(warned?"":"  (no Kannada voice on this device)")),warned=true;}
@@ -861,7 +863,7 @@ function nextNew(track,n){
 function itemQ(it,dir){
   const pool=TEACH[it.kind];
   if(it.kind==="letter"){
-    if(dir===0){const os=fill(it,pool,4,x=>x.tr);return{id:it.id,prompt:"How do you say this letter?",big:it.kn,voice:[["en",EN_LINES.letterSound],["kn",it.kn]],options:os.map(x=>opt(x.tr,x.tr)),ans:it.tr,exp:`<b>${it.kn}</b> says “${it.tr}”`,expVoice:[["en",EN_LINES.letterIs],["kn",it.kn]]};}
+    if(dir===0){const os=fill(it,pool,4,x=>x.tr);return{id:it.id,prompt:"How do you say this letter?",big:it.kn,voice:[["en",EN_LINES.letterSound]],options:os.map(x=>opt(x.tr,x.tr)),ans:it.tr,exp:`<b>${it.kn}</b> says “${it.tr}”`,expVoice:[["en",EN_LINES.letterIs],["kn",it.kn]]};}
     const os=fill(it,pool,4,x=>x.kn);return{id:it.id,prompt:`Which letter says “<b style="color:var(--gold)">${it.tr}</b>”? <span class="note">(tap 🔊 to hear it)</span>`,voice:[["en",EN_LINES.soundLetter],["kn",it.kn]],options:os.map(x=>opt(x.kn,x.kn,"big")),ans:it.kn,exp:`“${it.tr}” is written <b>${it.kn}</b>`,expVoice:[["kn",it.kn]]};
   }
   if(dir===0){const os=fill(it,pool,4,x=>x.en);return{id:it.id,expPic:it.id,prompt:"What does this word mean?",big:it.kn,bigSmall:it.kn.length>5,sub:it.tr,voice:[["en",EN_LINES.wordMeaning],["kn",it.kn]],options:os.map(x=>opt(x.en,`${it.kind==="word"?x.em+" ":""}${x.en}`)),ans:it.en,exp:`<b class="kn">${it.kn}</b> (${it.tr}) = ${it.en}`,expVoice:[["kn",it.kn],["en",EN_LINES.means],["en",it.en]]};}
@@ -918,7 +920,7 @@ function drawQ(el,q,onAnswer,opts){
     if(!opts.silent){b.classList.add(ok?"right":"wrong");if(!ok)el.querySelectorAll(".opt").forEach(x=>{if(q.options[+x.dataset.i].val===q.ans)x.classList.add("right");});
       el.querySelector(".explain").innerHTML=(q.expPic&&picSrc(q.expPic)?pic(q.expPic,"","xpic"):"")+(ok?"✅ ":"❌ ")+q.exp+(q.expVoice||q.sayAfter?` <button class="mini" id="expSay">🔊</button>`:"");
       const ev=q.expVoice||(q.sayAfter?[["kn",q.sayAfter[0]]]:[]);
-      speak(ok?[["en",pick(PRAISE)],...ev]:[["en",pick(OOPS)],["en",EN_LINES.answerIs],...(ev.length?ev:[["kn",q.ans]])]);
+      speak(ok?[["en",pick(PRAISE)],...ev]:[["en",pick(OOPS)],["en",EN_LINES.answerIs],...(ev.length?ev:[[/[\u0C80-\u0CFF]/.test(q.ans)?"kn":"en",q.ans]])]);
       const es=el.querySelector("#expSay");if(es)es.onclick=()=>speak(ev);}
     else{b.classList.add("right");stopVoice();}
     record(q.id,ok);if(q.srs&&isDue(q.id))srsAnswer(q.id,ok);
