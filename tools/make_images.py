@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Draw the Kannada Kicks pictures with OpenAI. Runs inside the "Draw pictures" GitHub Action.
   OPENAI_API_KEY  repo secret (never printed)
-  MODEL           default gpt-image-1-mini
-  QUALITY         low | medium | high (default medium)
+  MODEL           default gpt-image-2.5-flare
+  QUALITY         low | medium | high (default low)
   LIMIT           draw only N new pictures (a mixed sample, for a test run); 0 = all
 Pictures already drawn are kept, so re-running only draws new or changed ones.
 Output: img/<hash>.webp (384 px) and img/index.json (which the app reads).
@@ -15,8 +15,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ITEMS = json.load(open(os.path.join(ROOT, "tools", "image_list.json"), encoding="utf-8"))
 OUT = os.path.join(ROOT, "img")
 KEY = os.environ.get("OPENAI_API_KEY", "").strip()
-MODEL = os.environ.get("MODEL", "").strip() or "gpt-image-1-mini"
-QUALITY = os.environ.get("QUALITY", "").strip() or "medium"
+MODEL = os.environ.get("MODEL", "").strip() or "gpt-image-2.5-flare"
+QUALITY = os.environ.get("QUALITY", "").strip() or "low"
 LIMIT = int(os.environ.get("LIMIT", "0") or 0)
 
 if not KEY:
@@ -41,6 +41,9 @@ def draw(prompt, path):
             return True, ""
         except urllib.error.HTTPError as e:
             msg = e.read().decode("utf-8", "ignore")[:400]
+            if "does not exist" in msg or "model_not_found" in msg:
+                print(f"STOP: OpenAI does not offer the model '{MODEL}' to this account. Run again with model = gpt-image-2.5-flare.")
+                os._exit(1)
             if "insufficient_quota" in msg or "billing" in msg.lower():
                 print("STOP: your OpenAI account has no credit. Add credit at platform.openai.com > Settings > Billing, then run again.")
                 os._exit(1)

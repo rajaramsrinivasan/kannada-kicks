@@ -10,11 +10,11 @@ on:
       quality:
         description: "Picture quality: low, medium or high"
         required: false
-        default: "medium"
+        default: "low"
       model:
         description: "OpenAI image model"
         required: false
-        default: "gpt-image-1-mini"
+        default: "gpt-image-2.5-flare"
 
 permissions:
   contents: write
