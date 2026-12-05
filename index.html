@@ -548,7 +548,7 @@ function showLetter(speak){
   $("lpEx").innerHTML=l.w?`${pic(l.id,l.em,"xpic")} <b>${l.w}</b> <span class="note">(${l.wtr}) = ${l.en}</span>`:`<span class="note">${l.en}</span>`;
   if(speak){say(l.ch,l.tr);if(!S.seen.includes(l.ch)){S.seen.push(l.ch);save();if(S.seen.length>=49)badge("letters");}}
 }
-$("lpSay").onclick=()=>{say(lCur.ch,lCur.tr);if(lCur.w)setTimeout(()=>say(lCur.w,lCur.wtr),900);};
+$("lpSay").onclick=()=>speak([["kn",lCur.ch],...(lCur.w?[["kn",lCur.w]]:[])]);
 $("lpTrace").onclick=()=>go("trace",lCur.ch);
 
 /* ================= KAGUNITA ================= */
@@ -842,7 +842,14 @@ const EN_LINES={
  quick:"Quick five! Let's go!",noneDue:"No reviews today. Let's learn new things!"};
 const PRAISE=["Goal! Well done!","Brilliant!","Super shot!","You got it!","Great job, champion!","Perfect!"];
 const OOPS=["Nice try!","Almost!","Saved by the keeper!"];
-const VO={idx:null,tok:0,enVoice:null};
+const VO={idx:null,tok:0,enVoice:null,el:new Audio()};
+VO.el.preload="auto";VO.el.setAttribute("playsinline","");
+/* iPhone: play as media ("playback"), so it is loud and not quietened like a game sound */
+try{if(navigator.audioSession)navigator.audioSession.type="playback";}catch(e){}
+(function unlock(){const SIL="audio/silence.mp3";
+  const go=()=>{try{if(!VO.el.src){VO.el.src=SIL;VO.el.play().then(()=>{VO.el.pause();}).catch(()=>{});}}catch(e){}
+    try{if(typeof AC!=="undefined"&&AC&&AC.state==="suspended")AC.resume();}catch(e){}};
+  ["touchend","pointerdown","click"].forEach(ev=>document.addEventListener(ev,go,{once:true,capture:true}));})();
 /* Pictures drawn by OpenAI (img/index.json); emoji is used when a picture is missing */
 const PIC={map:{}};
 function picSrc(id){const f=PIC.map[id];return f?"img/"+f:"";}
@@ -869,7 +876,7 @@ async function speak(parts){
     if(tok!==VO.tok||!text)return;
     if(!first)await new Promise(r=>setTimeout(r,60));first=false;if(tok!==VO.tok)return;if(lang==="en"&&S.set&&S.set.en===false)continue;
     const url=await clipURL(lang,text).catch(()=>null);if(tok!==VO.tok)return;
-    if(url){await new Promise(res=>{const a=new Audio(url);VO.cur=a;a.onended=res;a.onerror=res;a.play().catch(res);});}
+    if(url){await new Promise(res=>{const a=VO.el;VO.cur=a;a.onended=res;a.onerror=res;a.src=url;a.currentTime=0;a.play().catch(res);});}
     else{const ok=await ttsSay(lang,text);if(!ok&&lang==="kn")toast("🔊 "+tl(text)+(warned?"":"  (no Kannada voice on this device)")),warned=true;}
   }
 }
@@ -1224,7 +1231,7 @@ function renderGrammar(){
   else if(gTab==="plu")rows=PLU.map(p=>[p.a,p.atr+" · "+p.en,p.b,p.btr]);
   else rows=GEN.map(g=>[g.a,g.atr+" · "+g.aen,g.b,g.btr+" · "+g.ben]);
   $("gGrid").innerHTML=rows.map((r,i)=>`<button class="gcard" data-i="${i}"><div><div class="k">${r[0]}</div><div class="t">${r[1]}</div></div><div class="arrow">${gTab==="plu"?"→":"↔"}</div><div style="text-align:right"><div class="k">${r[2]}</div><div class="t">${r[3]}</div></div></button>`).join("");
-  $("gGrid").querySelectorAll(".gcard").forEach(b=>b.onclick=()=>{const r=rows[+b.dataset.i];say(r[0]);setTimeout(()=>say(r[2]),1000);});
+  $("gGrid").querySelectorAll(".gcard").forEach(b=>b.onclick=()=>{const r=rows[+b.dataset.i];speak([["kn",r[0]],["kn",r[2]]]);});
 }
 
 /* ================= TRACE ================= */
