@@ -952,7 +952,7 @@ function makeQ(topic){
 let AC=null;
 function sfx(ok){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;
   (ok?[523,659,784,1047]:[220,165]).forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ok?"triangle":"sine";o.frequency.value=f;
-    const st=t+i*(ok?.07:.12);g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(ok?.12:.15,st+.02);g.gain.exponentialRampToValueAtTime(.001,st+(ok?.25:.3));
+    const st=t+i*(ok?.07:.12);g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(ok?.3:.35,st+.02);g.gain.exponentialRampToValueAtTime(.001,st+(ok?.25:.3));
     o.connect(g).connect(AC.destination);o.start(st);o.stop(st+.35);});}catch(e){}}
 function drawQ(el,q,onAnswer,opts){
   opts=opts||{};

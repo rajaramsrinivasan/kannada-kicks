@@ -42,6 +42,12 @@ jobs:
           MODEL_ID: ${{ inputs.model_id }}
         run: python3 tools/make_audio.py
 
+      - name: Make clips louder for phone speakers
+        if: always()
+        run: |
+          sudo apt-get install -y -qq ffmpeg >/dev/null || true
+          python3 tools/boost_audio.py
+
       - name: Save clips to the repo
         if: always()
         run: |
