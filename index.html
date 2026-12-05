@@ -1100,8 +1100,10 @@ function teachCard(){
      <div class="sayit">🗣️ Now YOU say it out loud, 3 times!</div>
    </div>
    <div class="row" style="justify-content:center"><button class="pbtn alt" id="tcHear">🔊 Hear again</button>${isL?`<button class="pbtn alt" id="tcTrace">✍️ Trace it</button>`:""}<button class="pbtn gold" id="tGo">I've got it ➜</button></div>`;
-  const v=isL?[["en",EN_LINES.teachLetter],["kn",it.kn],["en",EN_LINES.letterIs],["kn",it.kn],["en",EN_LINES.sayIt]]
-             :[["en",EN_LINES.teachWord],["kn",it.kn],["en",EN_LINES.means],["en",it.en],["kn",it.kn],["en",EN_LINES.sayIt]];
+  // the intro and "say it 3 times" only on the first card (or when switching from words to letters)
+  const prev=LS.ti>0?LS.fresh[LS.ti-1]:null,firstOfKind=!prev||(prev.kind==="letter")!==isL;
+  const v=isL?[...(firstOfKind?[["en",EN_LINES.teachLetter]]:[]),["kn",it.kn],["en",EN_LINES.letterIs],["kn",it.kn],...(it.exKn?[["kn",it.exKn]]:[]),...(firstOfKind?[["en",EN_LINES.sayIt]]:[])]
+             :[...(firstOfKind?[["en",EN_LINES.teachWord]]:[]),["kn",it.kn],["en",EN_LINES.means],["en",it.en],["kn",it.kn],...(firstOfKind?[["en",EN_LINES.sayIt]]:[])];
   speak(v);
   $("tcHear").onclick=()=>speak(isL?[["kn",it.kn]]:[["kn",it.kn],["en",EN_LINES.means],["en",it.en]]);
   if(isL)$("tcTrace").onclick=()=>{toast("Trace it, then tap ← Home and Learn to continue");go("trace",it.kn);};
