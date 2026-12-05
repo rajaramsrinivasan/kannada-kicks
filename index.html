@@ -68,17 +68,17 @@ main{max-width:1000px;margin:0 auto;padding:16px 16px 80px}
 .today{display:flex;align-items:center;gap:18px;width:100%;margin-top:18px;padding:22px;border-radius:var(--r);border:3px solid var(--gold);background:linear-gradient(135deg,#a25a00,#e08a1a);text-align:left;animation:pulse 2.4s ease-in-out infinite}
 .today .ic{font-size:64px;line-height:1}.today .ic .pic{width:96px;height:96px;border-radius:50%}
 .today b{font-size:30px;display:block}.today small{font-size:17px;color:#fff1d6}
-.today.done{animation:none;border-color:var(--pitch)}
+.today.done{animation:none;border-color:var(--pitch);background:linear-gradient(135deg,#0f6a4a,#1d8a5a)}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
 .today,.tiles3{grid-column:1/-1}
 .tiles3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
-.tile{color:#fff;border-radius:var(--r);padding:18px 8px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:2px solid var(--line);font-size:20px;font-weight:700}
-.tile .ic{font-size:52px;line-height:1}.tile .ic .pic{width:72px;height:72px}
-.tile small{font-weight:400;font-size:14px;opacity:.85}
-.tile.t1{background:linear-gradient(135deg,#0f6a4a,#1d8a5a)}.tile.t2{background:linear-gradient(135deg,#1a4fa2,#3a7ae0)}.tile.t3{background:linear-gradient(135deg,#3b2a8a,#7a2a8a)}
-.tile:active,.today:active{transform:scale(.97)}
-.tile{min-width:0;overflow:hidden}
-@media (max-width:520px){.tiles3{gap:8px}.tile{min-height:110px;font-size:15px;padding:12px 4px}.tile .ic{font-size:36px}.tile .ic .pic{width:48px;height:48px}.tile small{font-size:12px}.today{padding:16px;gap:12px}.today b{font-size:22px}.today .ic .pic{width:64px;height:64px}.edit{font-size:0;padding:6px 10px}.edit::first-letter{font-size:16px}.hero h2{font-size:20px;padding-right:36px}}
+.htile{color:#fff;border-radius:var(--r);padding:18px 8px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:2px solid var(--line);font-size:20px;font-weight:700}
+.htile .ic{font-size:52px;line-height:1}.htile .ic .pic{width:72px;height:72px}
+.htile small{font-weight:400;font-size:14px;opacity:.85}
+.htile.t1{background:linear-gradient(135deg,#0f6a4a,#1d8a5a)}.htile.t2{background:linear-gradient(135deg,#1a4fa2,#3a7ae0)}.htile.t3{background:linear-gradient(135deg,#3b2a8a,#7a2a8a)}
+.htile:active,.today:active{transform:scale(.97)}
+.htile{min-width:0;overflow:hidden}
+@media (max-width:520px){.tiles3{gap:8px}.htile{min-height:110px;font-size:15px;padding:12px 4px}.htile .ic{font-size:36px}.htile .ic .pic{width:48px;height:48px}.htile small{font-size:12px}.today{padding:16px;gap:12px}.today b{font-size:22px}.today .ic .pic{width:64px;height:64px}.edit{font-size:0;padding:6px 10px}.edit::first-letter{font-size:16px}.hero h2{font-size:20px;padding-right:36px}}
 </style>
 <section id="s-home">
   <div class="hero">
@@ -132,7 +132,7 @@ main{max-width:1000px;margin:0 auto;padding:16px 16px 80px}
 </section>
 
 <style>
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px;scroll-snap-type:x mandatory}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:8px;margin-bottom:12px}
 .chip{flex:none;scroll-snap-align:start;background:var(--card);border:2px solid var(--line);border-radius:14px;font-size:30px;min-width:60px;height:60px}
 .chip.on{background:var(--gold);color:#2b1a00;border-color:var(--gold)}
 .kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
@@ -474,7 +474,7 @@ function go(name,arg){
   if(name==="home"||name==="games")BACKTO="home";else if(CUR==="games")BACKTO="games";
   CUR=name;
   SCREENS.forEach(s=>$("s-"+s).classList.toggle("hidden",s!==name));
-  $("backBtn").classList.toggle("hidden",name==="home");$("title").textContent=TITLES[name];
+  $("backBtn").classList.toggle("hidden",name==="home");$("backBtn").textContent=(name!=="games"&&BACKTO==="games")?"← Games":"← Home";$("title").textContent=TITLES[name];
   window.scrollTo(0,0);stopVoice();
   ({home:renderHome,games:renderGames,learn:renderLearn,book:()=>renderBook(arg),letters:renderLetters,kagunita:renderKag,words:renderWords,trace:()=>initTrace(arg),shoot:()=>initShoot(arg),exam:initExam,memory:()=>initMemory(arg),builder:initBuilder,grammar:renderGrammar,coach:renderCoach})[name]();
 }
@@ -493,9 +493,9 @@ function renderHome(){
   const due=dueItems().length,doneT=S.learnDay===today();
   let h=`<button class="today ${doneT?"done":""}" data-go="learn"><span class="ic">${pic("M:coach","🧑‍🏫")}</span><span><b>${doneT?"✅ Training done!":"⚽ Today's Training"}</b><small>${doneT?"Great work! Play a game, or train again for extra XP":"10 minutes with Coach · 5 new things"+(due?" + "+due+" reviews":"")}</small></span></button>
   <div class="tiles3">
-    <button class="tile t1" data-go="book"><span class="ic">📖</span>Textbook<small>16 lessons</small></button>
-    <button class="tile t2" data-go="games"><span class="ic">🎮</span>Games<small>9 games</small></button>
-    <button class="tile t3" data-go="exam"><span class="ic">🏆</span>Big Test<small>${S.bestExam!=null?"Best "+S.bestExam+"/20":"20 questions"}</small></button>
+    <button class="htile t1" data-go="book"><span class="ic">📖</span>Textbook<small>16 lessons</small></button>
+    <button class="htile t2" data-go="games"><span class="ic">🎮</span>Games<small>9 games</small></button>
+    <button class="htile t3" data-go="exam"><span class="ic">🏆</span>Big Test<small>${S.bestExam!=null?"Best "+S.bestExam+"/20":"20 questions"}</small></button>
   </div>`;
   $("missionGrid").innerHTML=h;
   const got=BADGES.filter(b=>S.badges.includes(b[0]));$("trophyHead").textContent=`🏅 My trophies (${got.length} of ${BADGES.length})`;
@@ -563,7 +563,7 @@ $("wMem").onclick=()=>go("memory",wCat);
 
 /* ================= QUESTIONS ================= */
 function opt(val,html,cls){return{val,html,cls:cls||""};}
-function knOpt(kn,tr){return opt(kn,`<span class="kn">${kn}</span><span class="sub">${tr}</span>`);}
+function knOpt(kn,tr){return opt(kn,`<span class="kn">${kn}</span>${/[a-z]/i.test(tr)?`<span class="sub">${tr}</span>`:""}`);}
 function fill(correct,pool,n,key){const out=[correct];for(const x of shuffle(pool)){if(out.length>=n)break;if(!out.some(o=>key(o)===key(x)))out.push(x);}return shuffle(out);}
 const Q={
  letterSound(){const L=pickW(LETTERS);const os=fill(L,LETTERS,4,x=>x.tr);return{id:L.id,prompt:"How do you say this letter?",big:L.ch,voice:[["en",EN_LINES.letterSound]],expVoice:[["kn",L.ch]],options:os.map(x=>opt(x.tr,x.tr)),ans:L.tr,exp:`${L.ch} = <b>${L.tr}</b>${L.w?" · "+L.em+" "+L.w+" ("+L.en+")":""}`};},
@@ -921,7 +921,7 @@ function speechList(){
   KCONS.forEach(c=>kForms(c).forEach(f=>add("kn",f.k)));
   WORDS.forEach(w=>{add("kn",w.kn);add("en",w.en);});
   OPP.forEach(o=>{add("kn",o.a);add("kn",o.b);});PLU.forEach(o=>{add("kn",o.a);add("kn",o.b);});GEN.forEach(o=>{add("kn",o.a);add("kn",o.b);});
-  SENT.forEach(s=>add("kn",s[0].join(" ")));
+  SENT.forEach(s=>{add("kn",s[0].join(" "));s[0].forEach(w=>add("kn",w));});
   BOOK.forEach(L=>{add("kn",L.kn);add("en",L.about);L.facts.forEach(f=>add("kn",f));L.factsEn.forEach(f=>add("en",f));
     L.words.forEach(w=>{add("kn",w.w);add("kn",w.m);add("en",w.en);});
     L.ex.forEach(x=>{add("en",x.h);add("kn",x.q.replace("____","…"));add("kn",x.a);});
@@ -934,6 +934,12 @@ function makeQ(topic){
   if(topic&&topic.startsWith("bk-"))return bookQ(bkL(topic.slice(3)));
   return Q[pick(TOPICS[topic].g)]();
 }
+/* short, quiet sound effects made in the browser (no files): a happy chime for right, a soft bump for wrong */
+let AC=null;
+function sfx(ok){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;
+  (ok?[523,659,784,1047]:[220,165]).forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ok?"triangle":"sine";o.frequency.value=f;
+    const st=t+i*(ok?.07:.12);g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(ok?.12:.15,st+.02);g.gain.exponentialRampToValueAtTime(.001,st+(ok?.25:.3));
+    o.connect(g).connect(AC.destination);o.start(st);o.stop(st+.35);});}catch(e){}}
 function drawQ(el,q,onAnswer,opts){
   opts=opts||{};
   const voice=q.voice||(q.say?[["kn",q.say[0]]]:null);
@@ -941,7 +947,7 @@ function drawQ(el,q,onAnswer,opts){
   if(voice){el.querySelector(".qsay").onclick=()=>speak(voice);if(!opts.noAuto)setTimeout(()=>speak(voice),250);}
   let done=false;
   el.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
-    if(done)return;done=true;const o=q.options[+b.dataset.i];const ok=o.val===q.ans;
+    if(done)return;done=true;const o=q.options[+b.dataset.i];const ok=o.val===q.ans;if(!opts.silent)sfx(ok);
     if(!opts.silent){b.classList.add(ok?"right":"wrong");if(!ok)el.querySelectorAll(".opt").forEach(x=>{if(q.options[+x.dataset.i].val===q.ans)x.classList.add("right");});
       el.querySelector(".explain").innerHTML=(q.expPic&&picSrc(q.expPic)?pic(q.expPic,"","xpic"):"")+(ok?"✅ ":"❌ ")+q.exp+(q.expVoice||q.sayAfter?` <button class="mini" id="expSay">🔊</button>`:"");
       const ev=q.expVoice||(q.sayAfter?[["kn",q.sayAfter[0]]]:[]);
@@ -1121,7 +1127,7 @@ function nextLearnQ(){
   drawQ($("learnQ"),q,ok=>{
     LS.total++;if(ok)LS.right++;
     if(!(it.id in LS.firstTry)){LS.firstTry[it.id]=ok;if(!LS.fresh.includes(it))srsAnswer(it.id,ok);}else if(!ok)LS.firstTry[it.id]=false;
-    if(!ok){LS.queue.push([it,dir]);if(!LS.missed.includes(it))LS.missed.push(it);} /* ask again at the end */
+    if(!ok){LS.retry=LS.retry||{};const k=it.id+"|"+dir;if(!LS.retry[k]&&LS.queue.length<30){LS.retry[k]=1;LS.queue.push([it,dir]);}if(!LS.missed.includes(it))LS.missed.push(it);} /* ask again once at the end; session stays short */
     if(ok)addXP(5);save();
     const b=document.createElement("button");b.className="pbtn gold";b.style.marginTop="12px";b.textContent="Next ➡️";b.onclick=()=>{LS.qi++;nextLearnQ();};
     $("learnQ").querySelector(".qbox").appendChild(b);
@@ -1258,7 +1264,7 @@ function renderCoach(){
   const acc=tot.c+tot.w?Math.round(tot.c/(tot.c+tot.w)*100)+"%":"—";
   S.set=S.set||{en:true};$("setEn").checked=S.set.en!==false;$("setEn").onchange=e=>{S.set.en=e.target.checked;save();};
   $("voiceInfo").textContent=VO.idx?"🎙️ Natural recorded voice is ON ("+Object.keys(VO.idx.map).length+" clips).":"🎙️ Using this tablet's own voice. (Natural recorded voices are added when the audio pack is installed.)";
-  $("coachStats").innerHTML=[["Things learned with Coach",Object.keys(S.srs||{}).length],["Coach sessions",S.sessions||0],["Reviews due today",dueItems().length],["Letters mastered",mastered("L:")+" / 49"],["Words mastered",mastered("W:")+" / "+WORDS.length],["Kagunita forms mastered",mastered("K:")],["Grammar items mastered",mastered("O:")+mastered("P:")+mastered("G:")+" / "+(OPP.length+PLU.length+GEN.length)],["Textbook items mastered",mastered("B:")+" / "+BOOK.reduce((a,L)=>a+L.words.length+L.ex.length,0)],["Best Textbook test",S.bestBook==null?"—":S.bestBook+" / 20"],["Overall accuracy",acc],["Questions answered",tot.c+tot.w],["Best Final Match",S.bestExam==null?"—":S.bestExam+" / 20"],["Daily streak","🔥 "+S.streak+" days"]].map(s=>`<div class="stat"><b>${s[1]}</b>${s[0]}</div>`).join("");
+  $("coachStats").innerHTML=[["Things learned with Coach",Object.keys(S.srs||{}).length],["Coach sessions",S.sessions||0],["Reviews due today",dueItems().length],["Letters mastered",mastered("L:")+" / 49"],["Words mastered",mastered("W:")+" / "+WORDS.length],["Kagunita forms mastered",mastered("K:")],["Grammar items mastered",mastered("O:")+mastered("P:")+mastered("G:")+" / "+(OPP.length+PLU.length+GEN.length)],["Textbook items mastered",mastered("B:")+" / "+BOOK.reduce((a,L)=>a+L.words.length+L.ex.length,0)],["Best Textbook test",S.bestBook==null?"—":S.bestBook+" / 20"],["Overall accuracy",acc],["Questions answered",tot.c+tot.w],["Best Final Match",S.bestExam==null?"—":S.bestExam+" / 20"],["Daily streak","🔥 "+S.streak+(S.streak===1?" day":" days")]].map(s=>`<div class="stat"><b>${s[1]}</b>${s[0]}</div>`).join("");
   const label=id=>{const [p,...r]=id.split(":");const k=r[r.length-1];
     if(p==="L"){const l=LETTERS.find(x=>x.ch===k);return[k,l?l.tr:""];}
     if(p==="W"){const w=WORDS.find(x=>x.id===id);return w?[w.kn,w.tr+" · "+w.en]:[k,""];}
